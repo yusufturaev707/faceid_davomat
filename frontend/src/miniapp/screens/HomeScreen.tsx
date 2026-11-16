@@ -33,11 +33,14 @@ export function HomeScreen() {
         />
       </Section>
 
-      <Section title="Face ID" footer="Natija davomatga yozilmaydi va test tadbiriga bog'lanmaydi.">
+      <Section
+        title="Face ID"
+        footer="Natija davomatga yozilmaydi va test tadbiriga bog'lanmaydi. «GTSP + test» va «Baza + test» — test tadbiri va smena ichida."
+      >
         <Row
           icon={<ScanFace />}
-          title="Shaxsni tekshirish"
-          subtitle="Faqat pasport + selfi tekshiruvi"
+          title="Faqat GTSP"
+          subtitle="Shaxsni tekshirish: pasport + selfi"
           onClick={() => nav.push({ name: "facecheck" })}
         />
       </Section>

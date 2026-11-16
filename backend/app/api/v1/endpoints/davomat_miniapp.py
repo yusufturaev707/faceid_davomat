@@ -23,8 +23,9 @@ Flow:
      `POST /sessions/{id}/stats/send`          — davomat hisoboti → Telegram chat
                                                  (u yerdan guruhga forward).
   5. `POST /passport-qr`                       — QR → ps_ser/ps_num/jshshir.
-  6. `POST /face-verify` → `POST /mark-attendance`.
-     `POST /face-check` — faqat shaxsni tekshirish (testga bog'lanmagan).
+  6. `POST /face-verify` («GTSP + test») yoki `POST /face-verify-db`
+     («Baza + test»: faqat JShShIR, bazadagi rasm) → `POST /mark-attendance`.
+     `POST /face-check` — «Faqat GTSP» (testga bog'lanmagan).
   7. `POST /find-by-jshshir` → `POST /remove-attendance`.
   8. `GET  /reason-types`, `GET /reasons`, `POST /find-for-cheat` → `POST /cheating`.
 
@@ -54,6 +55,7 @@ from app.models.davomat_bot import DavomatBot
 from app.models.user import User
 from app.schemas.davomat_bot import (
     BotCheatResponse,
+    BotFaceVerifyResponse,
     BotFindByJshshirResponse,
     BotFindForCheatResponse,
     BotMarkAttendanceResponse,
@@ -69,6 +71,7 @@ from app.schemas.davomat_miniapp import (
     MiniAppCheatRequest,
     MiniAppFaceCheckRequest,
     MiniAppFaceCheckResponse,
+    MiniAppFaceVerifyDbRequest,
     MiniAppFaceVerifyRequest,
     MiniAppFaceVerifyResponse,
     MiniAppFindByJshshirRequest,
@@ -411,7 +414,8 @@ def face_verify(
     op: MiniAppOperator = Depends(get_operator),
     db: Session = Depends(get_db),
 ):
-    """Pasport + selfie tekshiruvi. Davomatga qo'shish mumkin bo'lsa — `verify_ticket`."""
+    """«GTSP + test»: pasport + selfie tekshiruvi. Davomatga qo'shish mumkin
+    bo'lsa — `verify_ticket`."""
     result = svc.face_verify(
         db,
         op.bot,
@@ -423,15 +427,50 @@ def face_verify(
         jshshir=body.jshshir,
         selfie_b64=body.selfie_b64,
     )
+    return _with_ticket(op, result, body.session_smena_id, body.region_id, body.selfie_b64)
 
+
+@router.post("/face-verify-db", response_model=MiniAppFaceVerifyResponse)
+@limiter.limit("30/minute")
+def face_verify_db(
+    request: Request,
+    body: MiniAppFaceVerifyDbRequest,
+    op: MiniAppOperator = Depends(get_operator),
+    db: Session = Depends(get_db),
+):
+    """«Baza + test»: faqat JShShIR + selfie, bazadagi rasm bilan solishtiriladi.
+
+    Javob va chipta `face-verify` niki bilan bir xil — davomatga qo'shish ham
+    o'sha `mark-attendance` orqali.
+    """
+    result = svc.face_verify_db(
+        db,
+        op.bot,
+        session_id=body.session_id,
+        session_smena_id=body.session_smena_id,
+        region_id=body.region_id,
+        jshshir=body.jshshir,
+        selfie_b64=body.selfie_b64,
+    )
+    return _with_ticket(op, result, body.session_smena_id, body.region_id, body.selfie_b64)
+
+
+def _with_ticket(
+    op: MiniAppOperator,
+    result: BotFaceVerifyResponse,
+    session_smena_id: int,
+    region_id: int | None,
+    selfie_b64: str,
+) -> MiniAppFaceVerifyResponse:
+    """Face ID natijasi + (davomatga qo'shish mumkin bo'lsa) imzolangan chipta."""
     ticket: str | None = None
-    selfie_bytes = svc.b64_to_bytes(body.selfie_b64)
+    selfie_bytes = svc.b64_to_bytes(selfie_b64)
     if result.status == "in_smena" and result.can_attend and result.slot and selfie_bytes:
         ticket = issue_verify_ticket(
             telegram_id=op.telegram_user.id,
             student_id=result.slot.student_id,
-            session_smena_id=body.session_smena_id,
-            region_id=body.region_id,
+            session_smena_id=session_smena_id,
+            region_id=region_id,
             score=result.score,
             selfie_sha256=selfie_digest(selfie_bytes),
         )

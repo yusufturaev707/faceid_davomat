@@ -357,6 +357,82 @@ def _lookup_student_in_session(
     return db.execute(stmt).first()
 
 
+def _find_smena_student(
+    db: Session,
+    *,
+    session_id: int,
+    session_smena_id: int,
+    region_filter: int | None,
+    jshshir: str,
+) -> tuple[BotFaceVerifyResponse | None, tuple | None]:
+    """Face ID'dan oldingi DB validatsiyasi — GTSP va baza rejimlari uchun umumiy.
+
+    Qaytaradi: (rad javobi, None) — `error` (smena sessiyaga tegishli emas),
+    `wrong_slot`, `not_in_session`, `applied`; yoki
+    (None, (student, tss, zone, smena, region)) — talabgor shu smenada va
+    tanlangan regionda, yuz solishtirishga o'tish mumkin.
+    """
+    current_tss = db.get(TestSessionSmena, session_smena_id)
+    if current_tss is None or int(current_tss.test_session_id) != int(session_id):
+        return (
+            BotFaceVerifyResponse(
+                status="error",
+                message="Tanlangan smena yoki sessiya noto'g'ri",
+            ),
+            None,
+        )
+
+    matched = _lookup_student_in_session(
+        db,
+        jshshir=jshshir,
+        test_session_id=int(session_id),
+        session_smena_id=int(session_smena_id),
+        region_id=region_filter,
+    )
+    if matched is None:
+        # Shu sessiyaning boshqa smenasida (yoki regionda) bormi? Aslida
+        # "boshqa smena/region" — foydalanuvchiga tushunarli xabar berish
+        # uchun region filtrini olib tashlaymiz.
+        other = _lookup_student_in_session(
+            db,
+            jshshir=jshshir,
+            test_session_id=int(session_id),
+        )
+        if other is not None:
+            return (
+                BotFaceVerifyResponse(
+                    status="wrong_slot",
+                    message=(
+                        "Talabgor shu test sessiyasida bor, lekin boshqa kun / smena / binoda."
+                        " Davomatga qo'shib bo'lmaydi."
+                    ),
+                    slot=_build_slot(*other),
+                ),
+                None,
+            )
+        # Hech qaerda yo'q — verify ham qilmaymiz: foydalanuvchi xatosi.
+        return (
+            BotFaceVerifyResponse(
+                status="not_in_session",
+                message="Bu JShShIR tanlangan test sessiyasida topilmadi.",
+            ),
+            None,
+        )
+
+    stu = matched[0]
+    if stu.is_applied:
+        return (
+            BotFaceVerifyResponse(
+                status="applied",
+                message=stu.desc_apply
+                or "Talabgor to'lovni qaytarish uchun ariza bergan. Testga kirita olmaymiz",
+                slot=_build_slot(*matched),
+            ),
+            None,
+        )
+    return None, matched
+
+
 def face_verify(
     db: Session,
     bot: DavomatBot,
@@ -397,58 +473,18 @@ def face_verify(
         session_smena_id,
     )
 
-    # ── 1) Smena/session validatsiyasi ──────────────────────────────────
-    current_tss = db.get(TestSessionSmena, session_smena_id)
-    if current_tss is None or int(current_tss.test_session_id) != int(session_id):
-        return BotFaceVerifyResponse(
-            status="error",
-            message="Tanlangan smena yoki sessiya noto'g'ri",
-        )
-
-    # ── 2) DB lookup: jshshir shu smenada va tanlangan regionda bormi ──
-    matched = _lookup_student_in_session(
+    # ── 1-2) Smena/sessiya va talabgor validatsiyasi ───────────────────
+    rejected, matched = _find_smena_student(
         db,
+        session_id=session_id,
+        session_smena_id=session_smena_id,
+        region_filter=region_filter,
         jshshir=imei_value,
-        test_session_id=int(session_id),
-        session_smena_id=int(session_smena_id),
-        region_id=region_filter,
     )
-
-    if matched is None:
-        # Shu sessiyaning boshqa smenasida (yoki regionda) bormi? Aslida
-        # "boshqa smena/region" — foydalanuvchiga tushunarli xabar berish
-        # uchun region filtrini olib tashlaymiz.
-        other = _lookup_student_in_session(
-            db,
-            jshshir=imei_value,
-            test_session_id=int(session_id),
-        )
-        if other is not None:
-            return BotFaceVerifyResponse(
-                status="wrong_slot",
-                message=(
-                    "Talabgor shu test sessiyasida bor, lekin boshqa kun / smena / binoda."
-                    " Davomatga qo'shib bo'lmaydi."
-                ),
-                slot=_build_slot(*other),
-            )
-        # Hech qaerda yo'q — verify ham qilmaymiz: foydalanuvchi xatosi.
-        return BotFaceVerifyResponse(
-            status="not_in_session",
-            message="Bu JShShIR tanlangan test sessiyasida topilmadi.",
-        )
-
-    stu, tss, zone, smena, region = matched
-    current_slot = _build_slot(stu, tss, zone, smena, region)
-
-    if stu.is_applied:
-        return BotFaceVerifyResponse(
-            status="applied",
-            message=stu.desc_apply
-            or "Talabgor to'lovni qaytarish uchun ariza bergan. Testga kirita olmaymiz",
-            slot=current_slot,
-        )
-
+    if rejected is not None:
+        return rejected
+    stu = matched[0]
+    current_slot = _build_slot(*matched)
     already_entered = bool(stu.is_entered)
 
     # DB ga boshqa murojaat yo'q — GTSP (30s gacha) va inference davomida
@@ -591,6 +627,124 @@ def face_check(
         imei_value[-4:],
     )
     return match_passport_face(ps_value, imei_value, selfie_b64)
+
+
+def _load_stored_face(db: Session, student_id: int) -> tuple[bytes | None, bytes | None]:
+    """Talabgorning bazadagi (embedding, ps_img) jufti — sessiyaga yuklangan rasm."""
+    from app.models.student_ps_data import StudentPsData
+
+    row = db.execute(
+        select(StudentPsData.embedding, StudentPsData.ps_img)
+        .where(StudentPsData.student_id == student_id)
+        .order_by(StudentPsData.embedding.is_(None), StudentPsData.id)
+        .limit(1)
+    ).first()
+    if row is None:
+        return None, None
+    return row.embedding, row.ps_img
+
+
+def face_verify_db(
+    db: Session,
+    bot: DavomatBot,
+    *,
+    session_id: int,
+    session_smena_id: int,
+    region_id: int | None,
+    jshshir: str,
+    selfie_b64: str,
+) -> BotFaceVerifyResponse:
+    """«Baza + test» — faqat JShShIR: selfie bazadagi rasm bilan solishtiriladi.
+
+    `face_verify` bilan bir xil DB validatsiyasi (smena, region, ariza) va bir
+    xil javob/`can_attend` qoidasi — farqi faqat rasm manbaida: GTSP o'rniga
+    test sessiyasiga yuklangan rasm (`student_ps_data`, avvalo saqlangan
+    embedding). Pasport seriya/raqami kerak emas, GTSP chaqirilmaydi.
+    Bazada rasm yoki undagi yuz yo'q bo'lsa → `no_photo`.
+    """
+    from app.services.face_service import compare_face_with_stored
+
+    region_filter = ensure_region_assigned(bot, region_id)
+    imei_value = (jshshir or "").strip()
+
+    logger.info(
+        "Bot face-verify-db: telegram_id=%s, imei=***%s, session=%s, smena=%s",
+        bot.telegram_id,
+        imei_value[-4:],
+        session_id,
+        session_smena_id,
+    )
+
+    rejected, matched = _find_smena_student(
+        db,
+        session_id=session_id,
+        session_smena_id=session_smena_id,
+        region_filter=region_filter,
+        jshshir=imei_value,
+    )
+    if rejected is not None:
+        return rejected
+
+    stu = matched[0]
+    current_slot = _build_slot(*matched)
+    already_entered = bool(stu.is_entered)
+    embedding, ps_img = _load_stored_face(db, int(stu.id))
+
+    # Inference davomida pool ulanishini band qilib turmaymiz.
+    db.rollback()
+
+    photo_b64 = base64.b64encode(ps_img).decode("ascii") if ps_img else None
+    no_photo_hint = "«GTSP + test» orqali pasport bilan tekshiring."
+    if not embedding and not ps_img:
+        return BotFaceVerifyResponse(
+            status="no_photo",
+            message=f"Bazada talabgorning rasmi yo'q. {no_photo_hint}",
+            fio=current_slot.fio,
+            slot=current_slot,
+        )
+
+    try:
+        match = compare_face_with_stored(selfie_b64, embedding=embedding, ps_img=ps_img)
+    except HTTPException as e:
+        return BotFaceVerifyResponse(
+            status="no_face", message=str(e.detail), slot=current_slot
+        )
+    except Exception as e:
+        logger.error("compare_face_with_stored xatolik: %s", e)
+        return BotFaceVerifyResponse(
+            status="error",
+            message=f"Yuz solishtirishda xatolik: {e}",
+            slot=current_slot,
+        )
+
+    if not match.ref_detection:
+        return BotFaceVerifyResponse(
+            status="no_photo",
+            message=f"Bazadagi rasmda yuz aniqlanmadi. {no_photo_hint}",
+            fio=current_slot.fio,
+            photo_b64=photo_b64,
+            slot=current_slot,
+        )
+    if not match.lv_detection:
+        return BotFaceVerifyResponse(
+            status="no_face",
+            message="Selfida yuz aniqlanmadi.",
+            slot=current_slot,
+        )
+
+    # 0..1 → 0..100 foiz — `match_passport_face` bilan bir xil shkala.
+    return BotFaceVerifyResponse(
+        status="in_smena",
+        verified=match.verified,
+        score=max(0, min(100, round(float(match.score) * 100))),
+        threshold=max(0, min(100, round(float(match.threshold) * 100))),
+        can_attend=match.verified and not already_entered,
+        fio=current_slot.fio,
+        photo_b64=photo_b64,
+        selfie_b64=selfie_b64,
+        message=match.message,
+        slot=current_slot,
+    )
 
 
 # ============================================================

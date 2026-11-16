@@ -96,7 +96,7 @@ function renderRoute(route: Route) {
     case "stats":
       return <StatsScreen session={route.session} scope={route.scope} />;
     case "faceid":
-      return <FaceIdScreen session={route.session} smena={route.smena} />;
+      return <FaceIdScreen session={route.session} smena={route.smena} source={route.source} />;
     case "facecheck":
       return <FaceIdScreen />;
     case "remove":

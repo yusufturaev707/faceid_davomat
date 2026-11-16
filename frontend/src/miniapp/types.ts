@@ -134,7 +134,17 @@ export type FaceVerifyStatus =
   | "wrong_passport"
   | "no_face"
   | "applied"
+  /** «Baza + test»: bazada talabgor rasmi yoki undagi yuz yo'q. */
+  | "no_photo"
   | "error";
+
+/**
+ * Face ID rejimi (desktop 1x1 bilan bir xil nomlar):
+ *  - `gtsp` — «GTSP + test»: pasport + selfi → GTSP rasmi, smena tekshiruvi, davomat;
+ *  - `db`   — «Baza + test»: faqat JShShIR + selfi → bazadagi rasm, smena tekshiruvi, davomat.
+ * «Faqat GTSP» (testga bog'lanmagan) — `facecheck` marshruti.
+ */
+export type FaceIdSource = "gtsp" | "db";
 
 export interface FaceVerifyResponse {
   status: FaceVerifyStatus;

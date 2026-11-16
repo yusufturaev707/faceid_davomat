@@ -1,9 +1,14 @@
 /**
  * Face ID: pasport → selfi → natija → davomatga qo'shish.
  *
- * `session`/`smena` berilmasa — "faqat tekshirish" rejimi: pasport (GTSP)
- * rasmi selfi bilan solishtiriladi, test tadbiriga bog'lanmaydi va davomatga
- * hech narsa yozilmaydi (`POST /face-check`).
+ * Uch rejim (desktop 1x1 tekshiruvidagi nomlar bilan bir xil):
+ *  - «GTSP + test» (`source="gtsp"`) — pasport + selfi, GTSP rasmi bilan solishtiriladi,
+ *    talabgor shu smenada ekani tekshiriladi (`POST /face-verify`);
+ *  - «Baza + test» (`source="db"`) — faqat JShShIR + selfi, test uchun yuklangan
+ *    (bazadagi) rasm bilan solishtiriladi, qolgani «GTSP + test» bilan bir xil
+ *    (`POST /face-verify-db`, chipta va davomatga qo'shish ham o'sha);
+ *  - «Faqat GTSP» — `session`/`smena` berilmaydi: pasport (GTSP) rasmi selfi bilan
+ *    solishtiriladi, test tadbiriga bog'lanmaydi va hech narsa yozilmaydi (`POST /face-check`).
  *
  * Bot'dagi oqim bilan bir xil, qo'shimchalar:
  *  - ID-karta QR'i uch yo'l bilan o'qiladi: ilova ichidagi jonli kamera
@@ -32,11 +37,13 @@ import {
   TextField,
   useToast,
 } from "../components/ui";
+import { JshshirSearch } from "../components/JshshirSearch";
 import { useApp } from "../context";
-import { useBackHandler } from "../navigation";
+import { useBackHandler, useNavigation } from "../navigation";
 import { telegram } from "../telegram";
 import type {
   FaceCheckResponse,
+  FaceIdSource,
   FaceVerifyResponse,
   MarkAttendanceResponse,
   PassportData,
@@ -56,9 +63,25 @@ import {
 type Step = "passport" | "selfie" | "result";
 type PassportMode = "qr" | "manual";
 
-export function FaceIdScreen({ session, smena }: { session?: ReadySession; smena?: SmenaInfo }) {
+/** «Baza + test»: pasport kerak emas — `PassportData` ichida faqat JShShIR to'ldiriladi. */
+function jshshirOnly(jshshir: string): PassportData {
+  return { ps_ser: "", ps_num: "", jshshir };
+}
+
+export function FaceIdScreen({
+  session,
+  smena,
+  source = "gtsp",
+}: {
+  session?: ReadySession;
+  smena?: SmenaInfo;
+  source?: FaceIdSource;
+}) {
   const { region } = useApp();
+  const nav = useNavigation();
   const toast = useToast();
+  const checkOnly = !session || !smena;
+  const fromDb = !checkOnly && source === "db";
   const [step, setStep] = useState<Step>("passport");
   const [passport, setPassport] = useState<PassportData | null>(null);
   const [selfie, setSelfie] = useState<PreparedImage | null>(null);
@@ -111,19 +134,16 @@ export function FaceIdScreen({ session, smena }: { session?: ReadySession; smena
         window.scrollTo(0, 0);
         return;
       }
-      const response = await api.faceVerify({
-        session_id: session.id,
-        session_smena_id: smena.id,
-        region_id: region.id,
-        ...passport,
-        selfie_b64: selfie.base64,
-      });
+      const context = { session_id: session.id, session_smena_id: smena.id, region_id: region.id };
+      const response = fromDb
+        ? await api.faceVerifyDb({ ...context, jshshir: passport.jshshir, selfie_b64: selfie.base64 })
+        : await api.faceVerify({ ...context, ...passport, selfie_b64: selfie.base64 });
       setResult(response);
       setStep("result");
       telegram.haptic(
         response.status === "in_smena" && response.verified
           ? "success"
-          : response.status === "in_smena" || response.status === "no_face"
+          : response.status === "in_smena" || response.status === "no_face" || response.status === "no_photo"
             ? "warning"
             : "error",
       );
@@ -158,12 +178,21 @@ export function FaceIdScreen({ session, smena }: { session?: ReadySession; smena
     }
   };
 
-  const checkOnly = !session || !smena;
+  const onIdentity = (data: PassportData) => {
+    setPassport(data);
+    setSelfie(null);
+    setStep("selfie");
+    window.scrollTo(0, 0);
+  };
 
   return (
     <Screen
-      title={checkOnly ? "Shaxsni tekshirish" : "Face ID"}
-      subtitle={checkOnly ? "Faqat pasport + selfi • testga bog'lanmagan" : `${smena.smena_name} • ${formatDay(smena.day)}`}
+      title={checkOnly ? "Faqat GTSP" : fromDb ? "Baza + test" : "GTSP + test"}
+      subtitle={
+        checkOnly
+          ? "Shaxsni tekshirish • testga bog'lanmagan"
+          : `${smena.smena_name} • ${formatDay(smena.day)}`
+      }
     >
       {step === "passport" && checkOnly && (
         <Notice tone="accent" title="Faqat tekshirish">
@@ -171,17 +200,17 @@ export function FaceIdScreen({ session, smena }: { session?: ReadySession; smena
         </Notice>
       )}
 
-      {step === "passport" && (
-        <PassportStep
-          initial={passport}
-          onResolved={(data) => {
-            setPassport(data);
-            setSelfie(null);
-            setStep("selfie");
-            window.scrollTo(0, 0);
-          }}
+      {step === "passport" && fromDb && (
+        <JshshirSearch
+          initial={passport?.jshshir ?? ""}
+          loading={false}
+          buttonText="Davom etish"
+          footer="Pasport kerak emas: selfi test uchun yuklangan (bazadagi) rasm bilan solishtiriladi va talabgor shu smenada ekani tekshiriladi."
+          onSearch={(jshshir) => onIdentity(jshshirOnly(jshshir))}
         />
       )}
+
+      {step === "passport" && !fromDb && <PassportStep initial={passport} onResolved={onIdentity} />}
 
       {step === "selfie" && passport && (
         <SelfieStep
@@ -216,10 +245,14 @@ export function FaceIdScreen({ session, smena }: { session?: ReadySession; smena
         <ResultStep
           result={result}
           passport={passport}
+          fromDb={fromDb}
           selfie={selfie}
           attendance={attendance}
           marking={marking}
           onMark={markAttendance}
+          onUseGtsp={
+            session && smena ? () => nav.push({ name: "faceid", session, smena, source: "gtsp" }) : undefined
+          }
           onRetakeSelfie={() => {
             setSelfie(null);
             setResult(null);
@@ -482,18 +515,20 @@ function ManualPassport({
 // ─────────────────────────────────────────────────────────────
 
 function PassportSummary({ passport, onEdit }: { passport: PassportData; onEdit?: () => void }) {
+  // «Baza + test» da pasport kiritilmaydi — faqat JShShIR ko'rsatiladi.
+  const hasPassport = !!passport.ps_ser;
   return (
     <Section
-      title="Pasport"
+      title={hasPassport ? "Pasport" : "Talabgor"}
       footer={
         onEdit && (
           <button type="button" onClick={onEdit} className="font-medium text-tg-link">
-            Pasport ma'lumotlarini o'zgartirish
+            {hasPassport ? "Pasport ma'lumotlarini o'zgartirish" : "JShShIRni o'zgartirish"}
           </button>
         )
       }
     >
-      <DetailRow label="Seriya va raqam" value={`${passport.ps_ser}${passport.ps_num}`} mono />
+      {hasPassport && <DetailRow label="Seriya va raqam" value={`${passport.ps_ser}${passport.ps_num}`} mono />}
       <DetailRow label="JShShIR" value={passport.jshshir} mono />
     </Section>
   );
@@ -608,16 +643,18 @@ function photoSrc(b64: string): string {
 function VerifyScore({
   result,
   selfie,
+  referenceLabel = "Pasport (GTSP)",
 }: {
   result: Pick<FaceVerifyResponse, "photo_b64" | "score" | "threshold" | "verified">;
   selfie: PreparedImage | null;
+  referenceLabel?: string;
 }) {
   return (
     <Card className="space-y-4">
       {(result.photo_b64 || selfie) && (
         <div className="grid grid-cols-2 gap-3">
           {[
-            { src: result.photo_b64 ? photoSrc(result.photo_b64) : null, label: "Pasport (GTSP)" },
+            { src: result.photo_b64 ? photoSrc(result.photo_b64) : null, label: referenceLabel },
             { src: selfie?.dataUrl ?? null, label: "Selfi" },
           ].map(({ src, label }) => (
             <figure key={label} className="space-y-1.5">
@@ -745,20 +782,26 @@ function AttendanceNotice({ attendance, score }: { attendance: MarkAttendanceRes
 function ResultStep({
   result,
   passport,
+  fromDb,
   selfie,
   attendance,
   marking,
   onMark,
+  onUseGtsp,
   onRetakeSelfie,
   onEditPassport,
   onNext,
 }: {
   result: FaceVerifyResponse;
   passport: PassportData;
+  /** «Baza + test» natijasi — rasm bazadan, pasport kiritilmagan. */
+  fromDb: boolean;
   selfie: PreparedImage | null;
   attendance: MarkAttendanceResponse | null;
   marking: boolean;
   onMark: () => void;
+  /** `no_photo` da — shu talabgorni «GTSP + test» orqali tekshirishga o'tish. */
+  onUseGtsp?: () => void;
   onRetakeSelfie: () => void;
   onEditPassport: () => void;
   onNext: () => void;
@@ -802,30 +845,46 @@ function ResultStep({
     case "applied":
       notice = <Notice tone="warning" title="Talabgor arizali">{message}</Notice>;
       break;
+    case "no_photo":
+      notice = <Notice tone="warning" title="Bazada rasm yo'q">{message}</Notice>;
+      break;
     default:
       notice = <Notice tone="destructive" title="Xatolik">{message || status}</Notice>;
   }
 
   const canRetakeSelfie = !attendance && (status === "in_smena" || status === "no_face");
   const canFixPassport = !attendance && (status === "wrong_passport" || status === "not_in_session");
+  const canUseGtsp = !attendance && status === "no_photo" && !!onUseGtsp;
 
   return (
     <>
       {attendance ? <AttendanceNotice attendance={attendance} score={result.score} /> : notice}
 
-      {status === "in_smena" && <VerifyScore result={result} selfie={selfie} />}
+      {status === "in_smena" && (
+        <VerifyScore
+          result={result}
+          selfie={selfie}
+          referenceLabel={fromDb ? "Bazadagi rasm" : "Pasport (GTSP)"}
+        />
+      )}
 
       {slot && (
         <StudentSlotSection
           slot={slot}
-          title={status === "in_smena" ? "Talabgor" : "Talabgorning testdagi joyi"}
+          title={status === "in_smena" || status === "no_photo" ? "Talabgor" : "Talabgorning testdagi joyi"}
         />
       )}
-      {status === "in_smena" && result.fio && slot && result.fio !== slot.fio && (
+      {status === "in_smena" && !fromDb && result.fio && slot && result.fio !== slot.fio && (
         <p className="-mt-3 px-4 text-[13px] text-tg-hint">GTSP bo'yicha FIO: {result.fio}</p>
       )}
       {!attendance && slot?.is_entered && (
         <Notice tone="accent" title="Talabgor allaqachon davomatga qo'shilgan" />
+      )}
+
+      {canUseGtsp && (
+        <Button variant="secondary" onClick={onUseGtsp} icon={<QrCode width={20} height={20} />}>
+          «GTSP + test» orqali tekshirish
+        </Button>
       )}
 
       {(canRetakeSelfie || canFixPassport) && (
@@ -835,7 +894,7 @@ function ResultStep({
           disabled={marking}
           icon={canRetakeSelfie ? <Camera width={20} height={20} /> : <Pencil width={18} height={18} />}
         >
-          {canRetakeSelfie ? "Qayta suratga olish" : "Pasportni tuzatish"}
+          {canRetakeSelfie ? "Qayta suratga olish" : fromDb ? "JShShIRni tuzatish" : "Pasportni tuzatish"}
         </Button>
       )}
 

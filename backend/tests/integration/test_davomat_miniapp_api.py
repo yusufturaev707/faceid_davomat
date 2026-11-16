@@ -236,6 +236,61 @@ def test_face_verify_validates_jshshir(api, operator, monkeypatch):
     assert _face_verify(api, jshshir="123").status_code == 422
 
 
+def _face_verify_db(api, **overrides):
+    body = {
+        "session_id": 1,
+        "session_smena_id": 7,
+        "region_id": 3,
+        "jshshir": "12345678901234",
+        "selfie_b64": SELFIE_B64,
+    }
+    body.update(overrides)
+    return api.post("/api/v1/davomat-miniapp/face-verify-db", headers=_auth(), json=body)
+
+
+def test_face_verify_db_needs_only_jshshir_and_issues_same_ticket(api, operator, monkeypatch):
+    captured = {}
+
+    def fake_verify_db(_db, bot, **kwargs):
+        captured.update(kwargs, bot=bot)
+        return _verify_result(score=79)
+
+    monkeypatch.setattr(endpoint.svc, "face_verify_db", fake_verify_db)
+    monkeypatch.setattr(endpoint.svc, "face_verify", pytest.fail)
+    monkeypatch.setattr(endpoint.svc, "_call_gtsp", pytest.fail)
+
+    r = _face_verify_db(api)
+    assert r.status_code == 200, r.text
+    assert captured["jshshir"] == "12345678901234"
+    assert "ps_ser" not in captured
+    assert captured["bot"] is operator
+    body = r.json()
+    assert "selfie_b64" not in body
+    ticket = read_verify_ticket(body["verify_ticket"])
+    assert (ticket.telegram_id, ticket.student_id, ticket.session_smena_id) == (TELEGRAM_ID, 1001, 7)
+    assert ticket.score == 79
+    # Chipta oddiy `mark-attendance` bilan ishlaydi — alohida yo'l yo'q.
+    monkeypatch.setattr(
+        endpoint.svc,
+        "mark_attendance",
+        lambda *_a, **k: BotMarkAttendanceResponse(status="ok", student_id=k["student_id"]),
+    )
+    assert _mark(api, body["verify_ticket"]).json()["student_id"] == 1001
+
+
+def test_face_verify_db_no_photo_has_no_ticket(api, operator, monkeypatch):
+    result = _verify_result(status="no_photo", verified=False, can_attend=False, score=0)
+    monkeypatch.setattr(endpoint.svc, "face_verify_db", lambda *_a, **_k: result)
+    r = _face_verify_db(api)
+    assert r.status_code == 200, r.text
+    assert (r.json()["status"], r.json()["verify_ticket"]) == ("no_photo", None)
+
+
+def test_face_verify_db_validates_jshshir(api, operator, monkeypatch):
+    monkeypatch.setattr(endpoint.svc, "face_verify_db", pytest.fail)
+    assert _face_verify_db(api, jshshir="1234567890123").status_code == 422
+
+
 def test_absentees_are_sent_to_operator_chat(api, operator, monkeypatch):
     sent = {}
     monkeypatch.setattr(

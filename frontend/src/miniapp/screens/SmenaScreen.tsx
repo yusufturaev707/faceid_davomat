@@ -1,7 +1,16 @@
 import { useMemo } from "react";
 import { api } from "../api";
 import { AttendanceSummary } from "../components/AttendanceSummary";
-import { Ban, BarChart, FileDown, ScanFace, Send, UserCheck, UserMinus } from "../components/icons";
+import {
+  Ban,
+  BarChart,
+  Database,
+  FileDown,
+  ScanFace,
+  Send,
+  UserCheck,
+  UserMinus,
+} from "../components/icons";
 import { Card, ErrorState, LoadingState, Row, Screen, Section } from "../components/ui";
 import { useApp } from "../context";
 import { useAsync, useSendAbsentees, useSendStatsReport } from "../hooks";
@@ -40,20 +49,33 @@ export function SmenaScreen({ session, smena }: { session: ReadySession; smena: 
         )
       )}
 
-      <Section title="Talabgor bilan ishlash">
+      <Section
+        title="Face ID"
+        footer="«+ test» — talabgor shu smenada ekani tekshiriladi va davomatga qo'shish mumkin. «Baza» — test uchun yuklangan rasm, «GTSP» — pasport bo'yicha davlat bazasidagi rasm."
+      >
         <Row
           icon={<ScanFace />}
-          title="Face ID"
-          subtitle="Pasport + selfi tekshiruvi va davomatga qo'shish"
-          onClick={() => nav.push({ name: "faceid", session, smena })}
+          title="GTSP + test"
+          subtitle="Pasport + selfi → GTSP rasmi, smena tekshiruvi, davomat"
+          onClick={() => nav.push({ name: "faceid", session, smena, source: "gtsp" })}
+        />
+        <Row
+          icon={<Database />}
+          tone="success"
+          title="Baza + test"
+          subtitle="Faqat JShShIR + selfi → bazadagi rasm, smena tekshiruvi, davomat"
+          onClick={() => nav.push({ name: "faceid", session, smena, source: "db" })}
         />
         <Row
           icon={<UserCheck />}
           tone="neutral"
-          title="Faqat tekshirish"
+          title="Faqat GTSP"
           subtitle="Pasport + selfi, testga bog'lanmagan — davomatga yozilmaydi"
           onClick={() => nav.push({ name: "facecheck" })}
         />
+      </Section>
+
+      <Section title="Talabgor bilan ishlash">
         <Row
           icon={<UserMinus />}
           tone="warning"

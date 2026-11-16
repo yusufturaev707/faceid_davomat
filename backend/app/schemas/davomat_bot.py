@@ -197,6 +197,8 @@ class BotFaceVerifyResponse(BaseModel):
       - `wrong_passport`  — GTSP API ps_ser+ps_num bo'yicha rasm qaytarmadi.
       - `no_face`         — Yuz topilmadi yoki bir nechta yuz aniqlandi.
       - `applied`         — Talaba arizali (testga kiritilmaydi).
+      - `no_photo`        — («Baza + test») bazada talabgor rasmi yoki undagi
+                            yuz yo'q — GTSP orqali tekshirish kerak.
       - `error`           — Boshqa server xatoligi.
 
     `score` va `threshold` — yuz o'xshashligi **0-100 shkala**da, yaxlitlangan
@@ -215,6 +217,7 @@ class BotFaceVerifyResponse(BaseModel):
         "wrong_passport",
         "no_face",
         "applied",
+        "no_photo",
         "error",
     ]
     verified: bool = False

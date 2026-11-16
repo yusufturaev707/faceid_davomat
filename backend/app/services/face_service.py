@@ -9,6 +9,7 @@ import os
 import tempfile
 import threading
 import uuid
+from dataclasses import dataclass
 
 import cv2
 import numpy as np
@@ -292,6 +293,24 @@ def cosine_similarity(emb1: np.ndarray, emb2: np.ndarray) -> float:
     return max(float(dot / norm), 0.0)
 
 
+# Square root normalizatsiya (γ = 0.5) — cosine qiymatlar past diapazonda siqilgan
+# bo'lib turadi (masalan, 0.2..0.6). γ=0.5 ni qo'llash score'ni tekislashtirib,
+# oraliqlar orasida farqni yaxshi ko'rsatadi. Decision monoton bo'lgani uchun
+# threshold ham aynan shunday transformatsiya qilinadi — verify natijasi saqlanadi.
+# GTSP va baza bo'yicha solishtirish bir shkalada bo'lishi uchun ikkalasi ham
+# shu ikki funksiyadan o'tadi.
+
+
+def match_threshold() -> float:
+    """Tasdiqlash chegarasi — `match_score` bilan bir xil (γ=0.5) shkalada."""
+    return float(settings.SIMILARITY_THRESHOLD) ** 0.5
+
+
+def match_score(ref_embedding: np.ndarray, lv_embedding: np.ndarray) -> float:
+    """Ikki embedding o'xshashligi, 0..1 (γ=0.5 normalizatsiyalangan cosine)."""
+    return cosine_similarity(ref_embedding, lv_embedding) ** 0.5
+
+
 def compare_two_faces(
     ps_img_b64: str, lv_img_b64: str
 ) -> tuple[TwoFaceVerifyResponse, np.ndarray, np.ndarray]:
@@ -326,18 +345,11 @@ def compare_two_faces(
         errors.append("Jonli rasmda yuz aniqlanmadi")
 
     # 4. Cosine similarity hisoblash
-    # Square root normalizatsiya (γ = 0.5) — cosine qiymatlar past diapazonda siqilgan
-    # bo'lib turadi (masalan, 0.2..0.6). γ=0.5 ni qo'llash score'ni tekislashtirib,
-    # oraliqlar orasida farqni yaxshi ko'rsatadi. Decision monoton bo'lgani uchun
-    # threshold ham aynan shunday transformatsiya qilinadi — verify natijasi saqlanadi.
     score = 0.0
-    threshold = float(settings.SIMILARITY_THRESHOLD) ** 0.5
+    threshold = match_threshold()
 
     if ps_detection and lv_detection:
-        ps_embedding = ps_faces[0].embedding
-        lv_embedding = lv_faces[0].embedding
-        raw_score = cosine_similarity(ps_embedding, lv_embedding)
-        score = raw_score**0.5
+        score = match_score(ps_faces[0].embedding, lv_faces[0].embedding)
 
     verified = score >= threshold and ps_detection and lv_detection
 
@@ -371,6 +383,110 @@ def compare_two_faces(
         error_messages=errors,
     )
     return response, ps_img_bgr, lv_img_bgr
+
+
+# `buffalo_l` (ArcFace r50) — 512 ta float32.
+EMBEDDING_BYTES = 512 * 4
+
+
+@dataclass(frozen=True)
+class StoredFaceMatch:
+    """Jonli rasmni bazadagi (`student_ps_data`) yuz bilan solishtirish natijasi.
+
+    `ref_detection=False` — bazada ishlatsa bo'ladigan yuz yo'q (embedding ham,
+    yuzi aniqlanadigan rasm ham yo'q). `lv_detection=False` — jonli rasmda yuz
+    topilmadi. `score`/`threshold` — 0..1, `compare_two_faces` bilan bir shkalada.
+    `source` — solishtirish nimaga qarshi bo'ldi: `embedding` (saqlangan vektor)
+    yoki `photo` (saqlangan rasmdan shu yerda olingan vektor).
+    """
+
+    verified: bool
+    score: float
+    threshold: float
+    message: str
+    ref_detection: bool
+    lv_detection: bool
+    source: str | None
+
+
+def compare_face_with_stored(
+    lv_img_b64: str,
+    *,
+    embedding: bytes | None,
+    ps_img: bytes | None,
+) -> StoredFaceMatch:
+    """Jonli rasmdagi yuzni bazadagi talabgor yuzi bilan solishtirish.
+
+    Avval saqlangan embedding ishlatiladi — u sessiya tayyorlanayotganda shu
+    `ps_img` dan shu model bilan olingan (`embedding_extractor`), shuning uchun
+    natija rasmni qayta ishlagandagi bilan bir xil, lekin pasport rasmini
+    dekodlash va detektsiya qilish shart emas. Embedding yo'q yoki buzilgan
+    bo'lsa — `ps_img` dan shu yerda olinadi.
+    """
+    threshold = match_threshold()
+    ref_embedding: np.ndarray | None = None
+    source: str | None = None
+
+    if embedding and len(embedding) == EMBEDDING_BYTES:
+        ref_embedding = bytes_to_embedding(embedding)
+        source = "embedding"
+    elif ps_img:
+        try:
+            ps_bgr, _ = decode_image_bytes(ps_img)
+        except HTTPException as e:
+            logger.warning("Bazadagi rasm o'qilmadi: %s", e.detail)
+        else:
+            ps_faces = detect_faces(ps_bgr)
+            if ps_faces:
+                ref_embedding = ps_faces[0].embedding
+                source = "photo"
+
+    if ref_embedding is None:
+        return StoredFaceMatch(
+            verified=False,
+            score=0.0,
+            threshold=threshold,
+            message="Bazadagi rasmda yuz aniqlanmadi",
+            ref_detection=False,
+            lv_detection=False,
+            source=None,
+        )
+
+    lv_bgr, _ = decode_base64_image(lv_img_b64)
+    lv_faces = detect_faces(lv_bgr)
+    if not lv_faces:
+        return StoredFaceMatch(
+            verified=False,
+            score=0.0,
+            threshold=threshold,
+            message="Jonli rasmda yuz aniqlanmadi",
+            ref_detection=True,
+            lv_detection=False,
+            source=source,
+        )
+
+    score = match_score(ref_embedding, lv_faces[0].embedding)
+    verified = score >= threshold
+    if verified:
+        message = f"Yuzlar mos keldi (ball: {score:.4f})"
+    else:
+        message = f"Yuzlar mos kelmadi (ball: {score:.4f}, chegara: {threshold:.4f})"
+    logger.info(
+        "Baza bo'yicha solishtirish: score=%.4f, threshold=%.4f, verified=%s, source=%s",
+        score,
+        threshold,
+        verified,
+        source,
+    )
+    return StoredFaceMatch(
+        verified=verified,
+        score=round(score, 4),
+        threshold=threshold,
+        message=message,
+        ref_detection=True,
+        lv_detection=True,
+        source=source,
+    )
 
 
 def extract_embedding(img_b64: str) -> EmbeddingResponse:

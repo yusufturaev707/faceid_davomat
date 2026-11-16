@@ -19,7 +19,7 @@ import {
 } from "react";
 import { ChevronLeft } from "./components/icons";
 import { telegram } from "./telegram";
-import type { ReadySession, SmenaInfo, StatsScope } from "./types";
+import type { FaceIdSource, ReadySession, SmenaInfo, StatsScope } from "./types";
 
 export type Route =
   | { name: "home" }
@@ -27,8 +27,9 @@ export type Route =
   | { name: "session"; session: ReadySession }
   | { name: "smena"; session: ReadySession; smena: SmenaInfo }
   | { name: "stats"; session: ReadySession; scope: StatsScope }
-  | { name: "faceid"; session: ReadySession; smena: SmenaInfo }
-  /** Faqat shaxsni tekshirish — test sessiyasiga bog'lanmagan Face ID. */
+  /** `source` berilmasa — «GTSP + test». */
+  | { name: "faceid"; session: ReadySession; smena: SmenaInfo; source?: FaceIdSource }
+  /** «Faqat GTSP» — test sessiyasiga bog'lanmagan Face ID. */
   | { name: "facecheck" }
   | { name: "remove"; session: ReadySession; smena: SmenaInfo }
   | { name: "cheat"; session: ReadySession; smena: SmenaInfo };

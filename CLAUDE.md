@@ -115,7 +115,12 @@ there is no Telegram host) against `endpoints/davomat_miniapp.py` under `/davoma
 (`core/telegram_webapp.py`), then the active `DavomatBot` is loaded; no API key/JWT/CSRF. Because the client is
 untrusted, `face-verify` returns a signed `verify_ticket` (operator, student, smena, region, score, selfie
 SHA-256; `services/davomat_miniapp.py`) and `mark-attendance` accepts only that ticket plus the same selfie.
-`face-check` is the test-less variant (Home → «Shaxsni tekshirish»): GTSP photo ↔ selfie only, no student lookup,
+Three Face ID checks, named the same in the Mini App and the desktop 1x1 modal: «GTSP + test» (`face-verify`;
+desktop `/students/check-faceid-gtsp`), «Baza + test» (`face-verify-db`; desktop `/students/check-faceid-db`) —
+JShShIR only, selfie ↔ the session's own `student_ps_data` (stored embedding first, else `ps_img`; scored by
+`face_service.match_score`, the same γ=0.5 scale as GTSP), same smena/region/ariza rules and the same ticket, extra
+status `no_photo` — and «Faqat GTSP».
+`face-check` is the test-less variant (Home → «Faqat GTSP»): GTSP photo ↔ selfie only, no student lookup,
 no ticket, nothing written — but it is a GTSP lookup for *any* passport, so it is rate-limited and audit-logged.
 "100% kelgan guruhlar" (every student of a smena+zone+`gr_n` attended, cheating counts as attended, `gr_n<=0`
 ignored) is computed once in `session_dashboard_stats.collect_full_groups` and used by both the admin

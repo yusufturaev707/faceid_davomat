@@ -102,6 +102,7 @@ class MiniAppFaceVerifyResponse(BaseModel):
         "wrong_passport",
         "no_face",
         "applied",
+        "no_photo",
         "error",
     ]
     verified: bool = False
@@ -113,6 +114,17 @@ class MiniAppFaceVerifyResponse(BaseModel):
     message: str = ""
     slot: BotStudentSlot | None = None
     verify_ticket: str | None = None
+
+
+class MiniAppFaceVerifyDbRequest(BaseModel):
+    """«Baza + test» — pasport o'rniga faqat JShShIR; selfie bazadagi rasm bilan
+    solishtiriladi. Javob — `MiniAppFaceVerifyResponse` (chipta ham o'sha)."""
+
+    session_id: int
+    session_smena_id: int
+    region_id: int | None = None
+    jshshir: str = Field(..., pattern=r"^\d{14}$")
+    selfie_b64: str = Field(..., min_length=1, max_length=B64_IMAGE_MAX_LEN)
 
 
 class MiniAppFaceCheckRequest(BaseModel):

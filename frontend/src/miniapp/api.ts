@@ -141,6 +141,15 @@ export const api = {
     selfie_b64: string;
   }) => request<FaceVerifyResponse>("POST", "/face-verify", { body }),
 
+  /** «Baza + test» — faqat JShShIR; selfi bazadagi rasm bilan solishtiriladi. */
+  faceVerifyDb: (body: {
+    session_id: number;
+    session_smena_id: number;
+    region_id: number;
+    jshshir: string;
+    selfie_b64: string;
+  }) => request<FaceVerifyResponse>("POST", "/face-verify-db", { body }),
+
   /** Faqat shaxsni tekshirish — test/davomatga bog'lanmagan, hech narsa yozilmaydi. */
   faceCheck: (body: PassportData & { selfie_b64: string }) =>
     request<FaceCheckResponse>("POST", "/face-check", { body }),

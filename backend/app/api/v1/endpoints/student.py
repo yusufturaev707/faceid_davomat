@@ -2055,6 +2055,8 @@ class CheckFaceidGtspResponse(BaseModel):
                           qaytarmadi (pasport ma'lumoti noto'g'ri kiritilgan)
       - "applied"       → talaba ariza bergan (is_applied=True) — testga
                           kirita olmaymiz, `message` da `desc_apply` matni
+      - "no_photo"      → (faqat `check-faceid-db`) bazada talabgorning
+                          ishlatsa bo'ladigan rasmi/embeddingi yo'q
     """
 
     status: str = "ok"
@@ -2070,6 +2072,126 @@ class CheckFaceidGtspResponse(BaseModel):
     imei: str | None = None
     photo: str | None = None  # base64 — GTSP dan kelgan passport rasmi
     matched_slot: MatchedSlot | None = None
+
+
+def _slot_from_row(stu_row, tss_row, zone_row, smena_row, region_row) -> MatchedSlot:
+    return MatchedSlot(
+        session_smena_id=tss_row.id if tss_row else None,
+        zone_id=zone_row.id if zone_row else None,
+        test_day=tss_row.day.isoformat() if (tss_row and tss_row.day) else None,
+        sm_number=smena_row.number if smena_row else None,
+        region_name=region_row.name if region_row else None,
+        zone_name=zone_row.name if zone_row else None,
+        gr_n=stu_row.gr_n if stu_row else None,
+        sp_n=stu_row.sp_n if stu_row else None,
+        subject_name=stu_row.subject_name if stu_row else None,
+    )
+
+
+def _lookup_student_row(
+    db: Session,
+    imei: str,
+    session_smena_id: int | None = None,
+    zone_id: int | None = None,
+    test_session_id: int | None = None,
+):
+    """Student + to'liq slot kontekstini bitta queryda oladi.
+
+    Agar session_smena_id + zone_id berilsa — aynan shu slotdan.
+    Aks holda test_session_id bo'yicha istalgan slotdan (wrong_slot uchun).
+    Bir JShShIR slotda bir necha qatorda bo'lishi mumkin (turli fan) — eng
+    kichik `id` olinadi, natija so'rovdan so'rovga o'zgarmasin.
+    Qaytaradi: (stu, tss, zone, smena, region) yoki None.
+    """
+    from sqlalchemy import select
+
+    from app.models.region import Region
+    from app.models.smena import Smena
+    from app.models.student import Student as StudentModel
+    from app.models.test_session_smena import TestSessionSmena
+    from app.models.zone import Zone
+
+    q = (
+        select(StudentModel, TestSessionSmena, Zone, Smena, Region)
+        .join(TestSessionSmena, TestSessionSmena.id == StudentModel.session_smena_id)
+        .join(Zone, Zone.id == StudentModel.zone_id)
+        .join(Smena, Smena.id == TestSessionSmena.test_smena_id)
+        .join(Region, Region.id == Zone.region_id)
+        .where(StudentModel.imei == imei)
+        .order_by(StudentModel.id)
+    )
+    if session_smena_id is not None and zone_id is not None:
+        q = q.where(
+            StudentModel.session_smena_id == session_smena_id,
+            StudentModel.zone_id == zone_id,
+        )
+    elif test_session_id is not None:
+        q = q.where(TestSessionSmena.test_session_id == test_session_id)
+    return db.execute(q).first()
+
+
+def _check_student_slot(
+    db: Session, imei: str, session_smena_id: int, zone_id: int
+) -> tuple["CheckFaceidGtspResponse | None", tuple | None]:
+    """Pinfl tanlangan smena + binoda bormi va testga kirita olamizmi.
+
+    Qaytaradi: (rad javobi, None) — `not_in_test` / `wrong_slot` / `applied`;
+    yoki (None, (stu, tss, zone, smena, region)) — slot mos, tekshiruv davom
+    etadi. GTSP va baza bo'yicha tekshiruv bir xil qoidaga tayanadi.
+    """
+    from app.models.test_session_smena import TestSessionSmena
+
+    matched = _lookup_student_row(
+        db, imei, session_smena_id=session_smena_id, zone_id=zone_id
+    )
+    if matched is None:
+        # Shu test sessiyasining boshqa slotida bormi
+        current_tss = db.get(TestSessionSmena, session_smena_id)
+        other = (
+            _lookup_student_row(db, imei, test_session_id=current_tss.test_session_id)
+            if current_tss is not None
+            else None
+        )
+        if other is None:
+            return (
+                CheckFaceidGtspResponse(
+                    status="not_in_test",
+                    message="Talabgor - bu testdan topilmadi!",
+                ),
+                None,
+            )
+        stu_row = other[0]
+        return (
+            CheckFaceidGtspResponse(
+                status="wrong_slot",
+                can_attend=False,
+                message="Talabgor shu testda bor, lekin boshqa kun / smena / binoda.",
+                sname=stu_row.last_name,
+                fname=stu_row.first_name,
+                mname=stu_row.middle_name,
+                imei=imei,
+                matched_slot=_slot_from_row(*other),
+            ),
+            None,
+        )
+
+    stu_row = matched[0]
+    # Talaba ariza bergan bo'lsa — testga kirita olmaymiz, yuz solishtirilmaydi.
+    if stu_row.is_applied:
+        return (
+            CheckFaceidGtspResponse(
+                status="applied",
+                can_attend=False,
+                message=stu_row.desc_apply or "Talaba ariza bergan",
+                sname=stu_row.last_name,
+                fname=stu_row.first_name,
+                mname=stu_row.middle_name,
+                imei=imei,
+                matched_slot=_slot_from_row(*matched),
+            ),
+            None,
+        )
+    return None, matched
 
 
 def _call_gtsp(ps_value: str, imei_value: str) -> tuple[dict | None, str | None]:
@@ -2126,60 +2248,7 @@ def check_faceid_gtsp(
     verified natija qaytariladi. DB ga hech narsa saqlanmaydi — bu
     faqat tekshiruv endpoint'i.
     """
-    from sqlalchemy import select
-
-    from app.models.region import Region
-    from app.models.smena import Smena
-    from app.models.student import Student as StudentModel
-    from app.models.test_session_smena import TestSessionSmena
-    from app.models.zone import Zone
     from app.services.face_service import compare_two_faces
-
-    def _slot_from_row(
-        stu_row, tss_row, zone_row, smena_row, region_row
-    ) -> MatchedSlot:
-        return MatchedSlot(
-            session_smena_id=tss_row.id if tss_row else None,
-            zone_id=zone_row.id if zone_row else None,
-            test_day=tss_row.day.isoformat() if (tss_row and tss_row.day) else None,
-            sm_number=smena_row.number if smena_row else None,
-            region_name=region_row.name if region_row else None,
-            zone_name=zone_row.name if zone_row else None,
-            gr_n=stu_row.gr_n if stu_row else None,
-            sp_n=stu_row.sp_n if stu_row else None,
-            subject_name=stu_row.subject_name if stu_row else None,
-        )
-
-    def _lookup_student_row(
-        imei: str,
-        session_smena_id: int | None = None,
-        zone_id: int | None = None,
-        test_session_id: int | None = None,
-    ):
-        """Student + to'liq slot kontekstini bitta queryda oladi.
-
-        Agar session_smena_id + zone_id berilsa — aynan shu slotdan.
-        Aks holda test_session_id bo'yicha istalgan slotdan (wrong_slot uchun).
-        Qaytaradi: (stu, tss, zone, smena, region) yoki None.
-        """
-        q = (
-            select(StudentModel, TestSessionSmena, Zone, Smena, Region)
-            .join(
-                TestSessionSmena, TestSessionSmena.id == StudentModel.session_smena_id
-            )
-            .join(Zone, Zone.id == StudentModel.zone_id)
-            .join(Smena, Smena.id == TestSessionSmena.test_smena_id)
-            .join(Region, Region.id == Zone.region_id)
-            .where(StudentModel.imei == imei)
-        )
-        if session_smena_id is not None and zone_id is not None:
-            q = q.where(
-                StudentModel.session_smena_id == session_smena_id,
-                StudentModel.zone_id == zone_id,
-            )
-        elif test_session_id is not None:
-            q = q.where(TestSessionSmena.test_session_id == test_session_id)
-        return db.execute(q).first()
 
     imei_value = (body.imei or "").strip()
     ps_value = f"{body.ps_ser}{body.ps_num}"
@@ -2191,74 +2260,15 @@ def check_faceid_gtsp(
 
     # ── 1) DB validatsiya: pinfl + slot ───────────────────────────────
     if imei_value and body.session_smena_id and body.zone_id:
-        # 1a) Aynan shu smena+zone da bormi
-        matched = _lookup_student_row(
-            imei_value,
-            session_smena_id=body.session_smena_id,
-            zone_id=body.zone_id,
+        rejected, matched = _check_student_slot(
+            db, imei_value, body.session_smena_id, body.zone_id
         )
-
-        if matched is None:
-            # 1b) Shu test sessiyasining boshqa slotida bormi
-            current_tss = db.get(TestSessionSmena, body.session_smena_id)
-            if current_tss is None:
-                return CheckFaceidGtspResponse(
-                    status="not_in_test",
-                    message="Talabgor - bu testdan topilmadi!",
-                )
-
-            other = _lookup_student_row(
-                imei_value,
-                test_session_id=current_tss.test_session_id,
-            )
-
-            if other is None:
-                return CheckFaceidGtspResponse(
-                    status="not_in_test",
-                    message="Talabgor - bu testdan topilmadi!",
-                )
-
-            stu_row, tss_row, zone_row, smena_row, region_row = other
-            return CheckFaceidGtspResponse(
-                status="wrong_slot",
-                can_attend=False,
-                message=("Talabgor shu testda bor, lekin boshqa kun / smena / binoda."),
-                sname=stu_row.last_name,
-                fname=stu_row.first_name,
-                mname=stu_row.middle_name,
-                imei=imei_value,
-                matched_slot=_slot_from_row(
-                    stu_row,
-                    tss_row,
-                    zone_row,
-                    smena_row,
-                    region_row,
-                ),
-            )
-
+        if rejected is not None:
+            return rejected
         # slot mos — student ma'lumotini saqlab, GTSP chaqiruviga o'tamiz
-        stu_row, tss_row, zone_row, smena_row, region_row = matched
-        current_slot = _slot_from_row(
-            stu_row,
-            tss_row,
-            zone_row,
-            smena_row,
-            region_row,
-        )
+        stu_row = matched[0]
+        current_slot = _slot_from_row(*matched)
         current_fio = (stu_row.last_name, stu_row.first_name, stu_row.middle_name)
-
-        # Talaba ariza bergan bo'lsa — testga kirita olmaymiz, GTSP chaqirilmaydi.
-        if stu_row.is_applied:
-            return CheckFaceidGtspResponse(
-                status="applied",
-                can_attend=False,
-                message=stu_row.desc_apply or "Talaba ariza bergan",
-                sname=stu_row.last_name,
-                fname=stu_row.first_name,
-                mname=stu_row.middle_name,
-                imei=imei_value or None,
-                matched_slot=current_slot,
-            )
 
     # ── 2) GTSP chaqiruvi ─────────────────────────────────────────────
     logger.info(
@@ -2388,4 +2398,141 @@ def check_faceid_gtsp_self(
         imei=imei_value or None,
         photo=photo_b64,
         matched_slot=None,
+    )
+
+
+# ===================== Check FaceID via DB (baza + test) =====================
+
+
+class CheckFaceidDbRequest(BaseModel):
+    """«Baza + test» — faqat JShShIR: jonli yuz bazadagi rasm bilan solishtiriladi.
+
+    Pasport seriya/raqami so'ralmaydi va GTSP chaqirilmaydi — talabgor slotda
+    bo'lishi va bazada (`student_ps_data`) uning rasmi/embeddingi bo'lishi kifoya.
+    """
+
+    imei: str = Field(..., pattern=r"^\d{14}$")
+    lv_img: str = Field(..., min_length=1, max_length=B64_IMAGE_MAX_LEN)
+    session_smena_id: int
+    zone_id: int
+
+
+def _load_stored_face(
+    db: Session, imei: str, session_smena_id: int, zone_id: int
+) -> tuple[bytes | None, bytes | None]:
+    """Slotdagi talabgorning (embedding, ps_img) jufti.
+
+    Bir JShShIR slotda bir necha qatorda bo'lsa (turli fan), embeddingi bor
+    qator afzal — so'ng rasmi bori; ikkalasi ham yo'q bo'lsa (None, None).
+    """
+    from sqlalchemy import select
+
+    from app.models.student import Student as StudentModel
+    from app.models.student_ps_data import StudentPsData
+
+    row = db.execute(
+        select(StudentPsData.embedding, StudentPsData.ps_img)
+        .join(StudentModel, StudentModel.id == StudentPsData.student_id)
+        .where(
+            StudentModel.imei == imei,
+            StudentModel.session_smena_id == session_smena_id,
+            StudentModel.zone_id == zone_id,
+        )
+        .order_by(
+            StudentPsData.embedding.is_(None),
+            StudentPsData.ps_img.is_(None),
+            StudentModel.id,
+        )
+        .limit(1)
+    ).first()
+    if row is None:
+        return None, None
+    return row.embedding, row.ps_img
+
+
+@router.post("/check-faceid-db", response_model=CheckFaceidGtspResponse)
+def check_faceid_db(
+    body: CheckFaceidDbRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Jonli yuzni bazadagi rasm bilan solishtirish — «Baza + test».
+
+    `check-faceid-gtsp` bilan bir xil DB validatsiyasi (smena + bino, ariza),
+    farqi — rasm manbai: GTSP o'rniga test sessiyasiga yuklangan rasm
+    (`student_ps_data`). Javob shakli ham bir xil; `photo` — bazadagi rasm,
+    FIO — bazadagi. Rasm yoki undagi yuz yo'q bo'lsa → `no_photo`.
+    DB ga hech narsa yozilmaydi.
+    """
+    from app.services.face_service import compare_face_with_stored
+
+    imei = body.imei
+    logger.info(
+        "Baza bo'yicha tekshiruv (check-faceid-db): user_id=%s, imei=***%s, smena=%s, zone=%s",
+        current_user.id,
+        imei[-4:],
+        body.session_smena_id,
+        body.zone_id,
+    )
+
+    rejected, matched = _check_student_slot(
+        db, imei, body.session_smena_id, body.zone_id
+    )
+    if rejected is not None:
+        return rejected
+
+    stu_row = matched[0]
+    slot = _slot_from_row(*matched)
+    fio = {
+        "sname": stu_row.last_name,
+        "fname": stu_row.first_name,
+        "mname": stu_row.middle_name,
+    }
+    embedding, ps_img = _load_stored_face(
+        db, imei, body.session_smena_id, body.zone_id
+    )
+    # Bazadan o'qish tugadi — inference davomida pool ulanishini band qilmaymiz.
+    db.rollback()
+
+    photo_b64 = base64.b64encode(ps_img).decode("ascii") if ps_img else None
+    no_photo_hint = "«GTSP + test» orqali tekshiring."
+    if not embedding and not ps_img:
+        return CheckFaceidGtspResponse(
+            status="no_photo",
+            message=f"Bazada talabgorning rasmi yo'q. {no_photo_hint}",
+            imei=imei,
+            matched_slot=slot,
+            **fio,
+        )
+
+    try:
+        match = compare_face_with_stored(body.lv_img, embedding=embedding, ps_img=ps_img)
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("compare_face_with_stored xatolik: %s", e)
+        raise HTTPException(status_code=500, detail=f"Yuz solishtirishda xatolik: {e}")
+
+    if not match.ref_detection:
+        return CheckFaceidGtspResponse(
+            status="no_photo",
+            message=f"Bazadagi rasmda yuz aniqlanmadi. {no_photo_hint}",
+            imei=imei,
+            photo=photo_b64,
+            matched_slot=slot,
+            **fio,
+        )
+
+    return CheckFaceidGtspResponse(
+        status="ok",
+        can_attend=match.verified,
+        success=match.verified,
+        verified=match.verified,
+        score=match.score,
+        threshold=match.threshold,
+        message=match.message,
+        imei=imei,
+        photo=photo_b64,
+        matched_slot=slot,
+        **fio,
     )

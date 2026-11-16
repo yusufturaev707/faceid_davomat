@@ -2,16 +2,18 @@ import { useState } from "react";
 import { isValidJshshir, sanitizeJshshirInput } from "../utils/passport";
 import { MainButton, Section, TextField } from "./ui";
 
-/** JShShIR kiritish formasi — davomatdan olib tashlash va chetlatish uchun umumiy. */
+/** JShShIR kiritish formasi — davomatdan olib tashlash, chetlatish va «Baza + test» uchun umumiy. */
 export function JshshirSearch({
   initial = "",
   loading,
   footer,
+  buttonText = "Qidirish",
   onSearch,
 }: {
   initial?: string;
   loading: boolean;
   footer: string;
+  buttonText?: string;
   onSearch: (jshshir: string) => void;
 }) {
   const [value, setValue] = useState(initial);
@@ -37,7 +39,7 @@ export function JshshirSearch({
           onEnter={submit}
         />
       </Section>
-      <MainButton text="Qidirish" onClick={submit} disabled={!valid} loading={loading} />
+      <MainButton text={buttonText} onClick={submit} disabled={!valid} loading={loading} />
     </>
   );
 }
