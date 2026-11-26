@@ -303,8 +303,8 @@ export default function CheatingLogsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="page-header">
+        <div className="min-w-0">
           <h2 className="section-title">Qoidabuzarliklar</h2>
           <p className="section-subtitle">
             Cheating holatlari qayd etilgan loglar
@@ -348,8 +348,8 @@ export default function CheatingLogsPage() {
       {/* Search + Filters */}
       <div className="glass-card p-4 mb-4">
         <div className="flex flex-wrap gap-3 items-end">
-          <div className="flex-1 min-w-[220px]">
-            <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+          <div className="flex-1 min-w-[13.75rem]">
+            <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
               Qidirish
             </label>
             <div className="relative">
@@ -400,7 +400,7 @@ export default function CheatingLogsPage() {
             </svg>
             Filterlar
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-primary-500 text-white rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-[0.625rem] font-bold bg-primary-500 text-white rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -460,7 +460,7 @@ export default function CheatingLogsPage() {
           </PermissionGate>
           <div className="flex items-center gap-3 ml-auto self-center">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-semibold">
+              <span className="text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-semibold">
                 Sahifada
               </span>
               <Md3Select
@@ -571,7 +571,7 @@ export default function CheatingLogsPage() {
                 }))}
               />
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Sana (dan)
                 </label>
                 <input
@@ -585,7 +585,7 @@ export default function CheatingLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Sana (gacha)
                 </label>
                 <input
@@ -650,15 +650,15 @@ export default function CheatingLogsPage() {
                   ].map((h) => (
                     <th
                       key={h}
-                      className="sticky top-0 z-10 bg-inherit px-3 py-3 text-left text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700"
+                      className="sticky top-0 z-10 bg-inherit px-3 py-3 text-left text-[0.65625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700"
                     >
                       {h}
                     </th>
                   ))}
-                  <th className="sticky top-0 z-10 bg-inherit px-3 py-3 text-center text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700">
+                  <th className="sticky top-0 z-10 bg-inherit px-3 py-3 text-center text-[0.65625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700">
                     Rasm
                   </th>
-                  <th className="sticky top-0 z-10 bg-inherit px-3 py-3 text-center text-[10.5px] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700">
+                  <th className="sticky top-0 z-10 bg-inherit px-3 py-3 text-center text-[0.65625rem] font-bold uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap border-b border-gray-200 dark:border-slate-700">
                     Amallar
                   </th>
                 </tr>
@@ -674,17 +674,17 @@ export default function CheatingLogsPage() {
                       <td className="px-3 py-2.5 border-b border-gray-100 dark:border-slate-700/50 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
                           <span
-                            className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[11px] font-bold ${avatarTone(
+                            className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-[0.6875rem] font-bold ${avatarTone(
                               fio,
                             )}`}
                           >
                             {initialsOf(fio)}
                           </span>
                           <div className="min-w-0">
-                            <div className="font-semibold text-gray-800 dark:text-slate-100 truncate max-w-[220px]">
+                            <div className="font-semibold text-gray-800 dark:text-slate-100 truncate max-w-[13.75rem]">
                               {fio}
                             </div>
-                            <div className="text-[10.5px] text-gray-400 dark:text-slate-500 tabular-nums">
+                            <div className="text-[0.65625rem] text-gray-400 dark:text-slate-500 tabular-nums">
                               #{log.id}
                             </div>
                           </div>
@@ -703,7 +703,7 @@ export default function CheatingLogsPage() {
                       </td>
                       <td className="px-3 py-2.5 border-b border-gray-100 dark:border-slate-700/50 whitespace-nowrap">
                         {log.rejection_type ? (
-                          <span className="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200/70 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800/40">
+                          <span className="inline-flex items-center px-2.5 py-1 text-[0.6875rem] font-semibold rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200/70 dark:bg-amber-900/20 dark:text-amber-300 dark:ring-amber-800/40">
                             {log.rejection_type}
                           </span>
                         ) : (
@@ -713,7 +713,7 @@ export default function CheatingLogsPage() {
                         )}
                       </td>
                       <td className="px-3 py-2.5 border-b border-gray-100 dark:border-slate-700/50 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-semibold rounded-full bg-red-50 text-red-700 ring-1 ring-red-200/70 dark:bg-red-900/20 dark:text-red-300 dark:ring-red-800/40">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[0.6875rem] font-semibold rounded-full bg-red-50 text-red-700 ring-1 ring-red-200/70 dark:bg-red-900/20 dark:text-red-300 dark:ring-red-800/40">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-500 dark:bg-red-400" />
                           {log.rejection_reason ||
                             log.reason_name ||
@@ -931,7 +931,7 @@ function FilterSelect({
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+      <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
         {label}
       </label>
       <Md3Select

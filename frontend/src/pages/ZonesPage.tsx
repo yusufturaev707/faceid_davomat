@@ -184,7 +184,7 @@ function OtmZoneSyncButton({
         className="inline-flex items-center gap-2 px-4 h-11 rounded-full text-sm font-semibold border border-primary-600 text-primary-700 hover:bg-primary-600 hover:text-white hover:border-primary-600 disabled:opacity-60 disabled:cursor-not-allowed bg-transparent shadow-sm transition-colors dark:text-primary-400 dark:border-primary-500 dark:hover:bg-primary-500 dark:hover:text-white"
       >
         <svg
-          className={`w-[18px] h-[18px] ${syncing ? "animate-spin" : ""}`}
+          className={`w-[1.125rem] h-[1.125rem] ${syncing ? "animate-spin" : ""}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -294,7 +294,7 @@ function ZoneSyncResultDialog({
             <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white leading-tight">
               Sinxronizatsiya yakunlandi
             </h3>
-            <p className="text-[12px] text-gray-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
+            <p className="text-[0.75rem] text-gray-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
               Tashqi OTM API'dan {result.received} ta yozuv qayta ishlandi
             </p>
           </div>
@@ -316,7 +316,7 @@ function ZoneSyncResultDialog({
             {stats.map((s) => (
               <span
                 key={s.label}
-                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[13px] font-medium ring-1 ${s.tone}`}
+                className={`inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[0.8125rem] font-medium ring-1 ${s.tone}`}
               >
                 {s.label}
                 <span className="font-bold tabular-nums">{s.value}</span>
@@ -366,7 +366,7 @@ function ZoneSyncResultDialog({
 
         {/* Footer */}
         <div className="flex justify-end gap-2 px-5 sm:px-6 pb-5 pt-1">
-          <button onClick={onClose} className="btn-primary min-w-[110px]">
+          <button onClick={onClose} className="btn-primary min-w-[6.875rem]">
             Yopish
           </button>
         </div>
@@ -394,10 +394,10 @@ function ZoneSyncSection({
     <div>
       <div className="flex items-center gap-2 mb-2">
         <span className={`w-2 h-2 rounded-full ${dot}`} />
-        <h4 className="text-[13px] font-semibold text-gray-700 dark:text-slate-200">
+        <h4 className="text-[0.8125rem] font-semibold text-gray-700 dark:text-slate-200">
           {title}
         </h4>
-        <span className="text-[11px] font-medium text-gray-400 dark:text-slate-500 tabular-nums">
+        <span className="text-[0.6875rem] font-medium text-gray-400 dark:text-slate-500 tabular-nums">
           ({count})
         </span>
       </div>
@@ -420,11 +420,11 @@ function ZoneSyncCard({
           <p className="text-sm font-semibold text-gray-800 dark:text-slate-100 truncate">
             {entry.name}
           </p>
-          <p className="text-[12px] text-gray-500 dark:text-slate-400 truncate">
+          <p className="text-[0.75rem] text-gray-500 dark:text-slate-400 truncate">
             {entry.region_name ?? "—"} · Nomer {entry.number}
           </p>
         </div>
-        <span className="shrink-0 inline-flex items-center px-2 h-6 rounded-md bg-gray-100 dark:bg-slate-700/50 text-gray-500 dark:text-slate-400 font-mono tabular-nums text-[11px] font-medium ring-1 ring-inset ring-gray-200/50 dark:ring-slate-600/40">
+        <span className="shrink-0 inline-flex items-center px-2 h-6 rounded-md bg-gray-100 dark:bg-slate-700/50 text-gray-500 dark:text-slate-400 font-mono tabular-nums text-[0.6875rem] font-medium ring-1 ring-inset ring-gray-200/50 dark:ring-slate-600/40">
           ID {entry.building_id}
         </span>
       </div>
@@ -432,7 +432,7 @@ function ZoneSyncCard({
       {kind === "updated" && entry.changes.length > 0 && (
         <ul className="mt-2.5 space-y-1.5 border-t border-gray-100 dark:border-slate-700/50 pt-2.5">
           {entry.changes.map((c, i) => (
-            <li key={i} className="flex items-center flex-wrap gap-1.5 text-[12px]">
+            <li key={i} className="flex items-center flex-wrap gap-1.5 text-[0.75rem]">
               <span className="font-medium text-gray-600 dark:text-slate-300">
                 {ZONE_FIELD_LABELS[c.field] ?? c.field}:
               </span>

@@ -179,8 +179,8 @@ export default function StatisticBotsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="page-header">
+        <div className="min-w-0">
           <h2 className="section-title">Statistika bot foydalanuvchilari</h2>
           <p className="section-subtitle">
             Telegram statistika bot orqali qabul ko'rsatkichlarini ko'ruvchilarni
@@ -442,7 +442,7 @@ export default function StatisticBotsPage() {
                       label: `${r.label} — ${r.hint}`,
                     }))}
                   />
-                  <p className="mt-1.5 text-[11px] text-gray-500 dark:text-slate-400">
+                  <p className="mt-1.5 text-[0.6875rem] text-gray-500 dark:text-slate-400">
                     {ROLE_OPTIONS.find((r) => r.value === form.role)?.hint}
                   </p>
                 </div>

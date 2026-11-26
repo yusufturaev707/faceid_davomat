@@ -178,6 +178,22 @@ admin bypass** — it relies on permission sync having granted admin everything,
 and the UI hides the feature while the API still allows it (`isAdmin` is for UI banners only).
 `LookupCrudPage` is the generic table/form behind every reference-table page.
 
+**Admin design system (MD3, fluid)** — `src/index.css` + `tailwind.config.js`:
+- `html` font-size is fluid at ≥1024px (`10px + min(0.3125vw, 0.63vh)`, clamped 15–40px; ≈16px on Full HD,
+  18px on 2K, 22px on 4K) times `--ui-scale` (`data-ui-scale`, Settings → «Interfeys o'lchami»). Everything in
+  rem scales with it, so write arbitrary sizes as rem (`text-[0.8125rem]`, not `text-[13px]`); only hairlines
+  (borders, blur, ≤2px) stay px. Tailwind `screens` stay px and gain `3xl` 1920 / `4xl` 2560 / `5xl` 3840.
+- `Layout` has **no max-width** on the content area — lists and tables span the whole screen; narrow pages
+  (forms, details) set their own `max-w-*`. `main` is `overflow-x-clip`, not `hidden` (hidden breaks `sticky`).
+- `gray-*` / `slate-*` are **not** Tailwind's palettes: they map to `--gray-*` / `--slate-*`, MD3 "tinted
+  neutrals" recomputed per theme colour (same lightness, theme hue). MD3 roles: `bg-surface-bg`,
+  `bg-surface-container{-lowest,-low,,-high,-highest}`, `text-on-surface[-variant]`, `border-outline[-variant]`,
+  `bg-primary-container`/`text-primary-on-container`. Theme colour, mode (`light`/`dark`/`system`), scale and the
+  sidebar rail state live in localStorage; `index.html` applies them before React mounts (no dark-mode flash) —
+  keep its keys in sync with `ThemeContext.tsx`.
+- Sidebar is data-driven (`sections` in `Sidebar.tsx`, each item's permission check in `show`); on lg+ it
+  collapses to an icon rail with portal tooltips. Font: self-hosted `@fontsource-variable/inter` (no CDN).
+
 **External systems**: student rosters stream in from CEFR/MS/IIV/OTM-DTM APIs (`services/student_loader.py`,
 paginated, `bulk_insert_mappings`; the source's own id — CEFR/MS `task_id`, IIV `request_id`, OTM `id` — goes to
 `students.s_code`; a row is a duplicate only if the (`s_code`, `imei`) pair repeats on the *same exam day* of the

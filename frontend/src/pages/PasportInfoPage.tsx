@@ -209,7 +209,7 @@ export default function PasportInfoPage() {
               {/* Identity fields */}
               <div className="space-y-4">
                 <div>
-                  <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-medium">
+                  <p className="text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-medium">
                     To'liq ism
                   </p>
                   <div className="flex items-center gap-3 mt-0.5 flex-wrap">
@@ -314,7 +314,7 @@ function Field({
 }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-medium">
+      <p className="text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-medium">
         {label}
       </p>
       <p
@@ -369,7 +369,7 @@ function SexBadge({ sex, label }: { sex: number | null; label: string }) {
   const isMale = sex === 1;
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.6875rem] font-medium ${
         isMale
           ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
           : "bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300"
@@ -393,7 +393,7 @@ function LiveStatusBadge({ value }: { value: string }) {
       : "bg-gray-100 text-gray-700 dark:bg-slate-700 dark:text-slate-300";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${cls}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[0.6875rem] font-medium ${cls}`}
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${

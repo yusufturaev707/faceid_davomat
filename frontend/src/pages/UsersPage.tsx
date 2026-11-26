@@ -228,8 +228,8 @@ export default function UsersPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="page-header">
+        <div className="min-w-0">
           <h2 className="section-title">Foydalanuvchilar</h2>
           <p className="section-subtitle">Tizim foydalanuvchilari ro'yxati</p>
         </div>
@@ -424,7 +424,7 @@ export default function UsersPage() {
                       })}
                     />
                     {roleLocked && (
-                      <p className="mt-1.5 text-[11px] text-amber-600 dark:text-amber-400 flex items-start gap-1.5">
+                      <p className="mt-1.5 text-[0.6875rem] text-amber-600 dark:text-amber-400 flex items-start gap-1.5">
                         <svg
                           className="w-3.5 h-3.5 mt-px shrink-0"
                           fill="none"

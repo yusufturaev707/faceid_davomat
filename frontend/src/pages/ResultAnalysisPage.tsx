@@ -369,7 +369,7 @@ export default function ResultAnalysisPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       {/* Sarlavha */}
       <div className="flex items-start gap-3">
         <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary-500 to-primary-700 flex items-center justify-center shadow-sm shadow-primary-600/25 shrink-0">
@@ -459,11 +459,11 @@ export default function ResultAnalysisPage() {
                 {COLUMNS.map((c, i) => (
                   <span
                     key={c}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[0.75rem] font-medium
                                bg-primary-50 dark:bg-primary-900/25 text-primary-700 dark:text-primary-300
                                border border-primary-100 dark:border-primary-800/60"
                   >
-                    <span className="text-[10px] font-semibold opacity-60">
+                    <span className="text-[0.625rem] font-semibold opacity-60">
                       {i + 1}
                     </span>
                     <span className="font-mono">{c}</span>
@@ -481,7 +481,7 @@ export default function ResultAnalysisPage() {
                 "imei\tabitur_id\timg\tcommon_ball\ttday\tdeleted\n" +
                 "12345678901234\t1001\t\t145.2\t2026-07-15\t0"
               }
-              className="input-field font-mono text-[12.5px] leading-relaxed resize-y"
+              className="input-field font-mono text-[0.78125rem] leading-relaxed resize-y"
             />
 
             {/* Jonli tekislangan ko'rinish (pagination bilan) */}
@@ -599,10 +599,10 @@ export default function ResultAnalysisPage() {
 function StepHeader({ n, title }: { n: number; title: string }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-[12px] font-semibold flex items-center justify-center shrink-0">
+      <span className="w-6 h-6 rounded-full bg-primary-600 text-white text-[0.75rem] font-semibold flex items-center justify-center shrink-0">
         {n}
       </span>
-      <h3 className="text-[15px] font-semibold text-gray-900 dark:text-white">
+      <h3 className="text-[0.9375rem] font-semibold text-gray-900 dark:text-white">
         {title}
       </h3>
     </div>
@@ -671,7 +671,7 @@ function PreviewTable({
   return (
     <div className="surface-tonal p-0 overflow-hidden animate-fade-in">
       <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-gray-200/70 dark:border-slate-700/60">
-        <span className="text-[12.5px] font-semibold text-gray-700 dark:text-slate-200">
+        <span className="text-[0.78125rem] font-semibold text-gray-700 dark:text-slate-200">
           Ustunlar ko'rinishi
         </span>
         <span className="badge-info">{fullTotal.toLocaleString()} qator</span>
@@ -709,7 +709,7 @@ function PreviewTable({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="imei yoki abitur_id qidirish..."
             aria-label="imei yoki abitur_id bo'yicha qidirish"
-            className="h-9 w-full pl-9 pr-8 rounded-xl border border-gray-300 dark:border-slate-600 bg-surface dark:bg-slate-800 text-[13px] text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all"
+            className="h-9 w-full pl-9 pr-8 rounded-xl border border-gray-300 dark:border-slate-600 bg-surface dark:bg-slate-800 text-[0.8125rem] text-gray-900 dark:text-slate-100 placeholder-gray-400 dark:placeholder-slate-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all"
           />
           {query && (
             <button
@@ -738,9 +738,9 @@ function PreviewTable({
 
       {/* Gorizontal scroll — kenglikka sig'magan ustunlar uchun */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[680px] text-[12.5px]">
+        <table className="w-full min-w-[42.5rem] text-[0.78125rem]">
           <thead>
-            <tr className="text-left text-[10.5px] uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400 border-b border-gray-200/70 dark:border-slate-700/60">
+            <tr className="text-left text-[0.65625rem] uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400 border-b border-gray-200/70 dark:border-slate-700/60">
               <th className="px-4 py-2.5 font-semibold whitespace-nowrap">#</th>
               {COLUMNS.map((c) => (
                 <th
@@ -821,7 +821,7 @@ function Cell({
   return (
     <td
       className={`px-4 py-2 align-top whitespace-nowrap ${
-        truncate ? "max-w-[180px] truncate" : ""
+        truncate ? "max-w-[11.25rem] truncate" : ""
       } ${
         strong
           ? "font-semibold text-gray-900 dark:text-white"
@@ -908,9 +908,9 @@ function ResultTable({
       <div className="glass-card p-0 overflow-hidden">
         {/* Gorizontal scroll — kenglikka sig'magan ustunlar uchun */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1240px] text-sm">
+          <table className="w-full min-w-[77.5rem] text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-800/40">
+              <tr className="text-left text-[0.6875rem] uppercase tracking-[0.08em] text-gray-500 dark:text-slate-400 border-b border-gray-200 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-800/40">
                 <th className="px-4 py-3 font-semibold whitespace-nowrap">#</th>
                 <th className="px-4 py-3 font-semibold whitespace-nowrap">
                   Familiya
@@ -1007,7 +1007,7 @@ function Row({
       <td className="px-4 py-2.5 text-gray-800 dark:text-slate-200 whitespace-nowrap">
         {it.middle_name || "—"}
       </td>
-      <td className="px-4 py-2.5 font-mono text-[12.5px] text-gray-700 dark:text-slate-300 whitespace-nowrap">
+      <td className="px-4 py-2.5 font-mono text-[0.78125rem] text-gray-700 dark:text-slate-300 whitespace-nowrap">
         {it.imei || "—"}
       </td>
       <td className="px-4 py-2.5 text-gray-800 dark:text-slate-200 whitespace-nowrap">
@@ -1022,7 +1022,7 @@ function Row({
       <td className="px-4 py-2.5 text-gray-800 dark:text-slate-200 whitespace-nowrap">
         {it.smena_name || "—"}
       </td>
-      <td className="px-4 py-2.5 font-mono text-[12.5px] text-gray-700 dark:text-slate-300 whitespace-nowrap">
+      <td className="px-4 py-2.5 font-mono text-[0.78125rem] text-gray-700 dark:text-slate-300 whitespace-nowrap">
         {it.abitur_id || "—"}
       </td>
       <td className="px-4 py-2.5 text-gray-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
@@ -1032,7 +1032,7 @@ function Row({
         {it.deleted == null || it.deleted === "" ? (
           <span className="text-gray-300 dark:text-slate-600">—</span>
         ) : (
-          <span className="font-mono text-[12.5px] text-gray-700 dark:text-slate-300">
+          <span className="font-mono text-[0.78125rem] text-gray-700 dark:text-slate-300">
             {it.deleted}
           </span>
         )}
@@ -1095,7 +1095,7 @@ function ImgViewButton({
   if (!canView) {
     return (
       <span
-        className="font-mono text-[12px] text-gray-500 dark:text-slate-400 truncate inline-block max-w-[160px] align-middle"
+        className="font-mono text-[0.75rem] text-gray-500 dark:text-slate-400 truncate inline-block max-w-[10rem] align-middle"
         title={img}
       >
         {img}
@@ -1107,7 +1107,7 @@ function ImgViewButton({
       type="button"
       onClick={() => onView(img)}
       title={img}
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[12.5px] font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[0.78125rem] font-medium text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors"
     >
       <svg
         className="w-4 h-4 shrink-0"
@@ -1224,7 +1224,7 @@ function ImageModal({
           </div>
         </div>
 
-        <div className="relative min-h-[220px] flex items-center justify-center rounded-2xl overflow-hidden bg-gray-50 dark:bg-slate-900">
+        <div className="relative min-h-[13.75rem] flex items-center justify-center rounded-2xl overflow-hidden bg-gray-50 dark:bg-slate-900">
           {status === "loading" && (
             <span className="w-8 h-8 spinner absolute" aria-label="Yuklanmoqda" />
           )}
@@ -1245,7 +1245,7 @@ function ImageModal({
           )}
         </div>
 
-        <p className="mt-2 px-2 text-[11px] text-gray-400 dark:text-slate-500 break-all">
+        <p className="mt-2 px-2 text-[0.6875rem] text-gray-400 dark:text-slate-500 break-all">
           {url}
         </p>
       </div>

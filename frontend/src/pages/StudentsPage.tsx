@@ -654,14 +654,14 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="flex gap-0">
+    <div className="flex flex-col lg:flex-row gap-0">
       {/* Main content */}
       <div
         className={`transition-all duration-300 ${selected ? "flex-1 min-w-0" : "w-full"}`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between mb-5">
-          <div>
+        <div className="page-header">
+          <div className="min-w-0">
             <h2 className="section-title">Talabgorlar</h2>
             <p className="section-subtitle">
               Talabgorlar ro'yxati va pasport ma'lumotlari
@@ -717,8 +717,8 @@ export default function StudentsPage() {
         {/* Search + Filters */}
         <div className="glass-card p-4 mb-4">
           <div className="flex flex-wrap gap-3 items-end">
-            <div className="flex-1 min-w-[220px]">
-              <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+            <div className="flex-1 min-w-[13.75rem]">
+              <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                 Qidirish
               </label>
               <div className="relative">
@@ -770,7 +770,7 @@ export default function StudentsPage() {
               </svg>
               Filterlar
               {activeFilterCount > 0 && (
-                <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-primary-500 text-white rounded-full">
+                <span className="inline-flex items-center justify-center w-5 h-5 text-[0.625rem] font-bold bg-primary-500 text-white rounded-full">
                   {activeFilterCount}
                 </span>
               )}
@@ -839,7 +839,7 @@ export default function StudentsPage() {
                   onClick={() => handleExport("xlsx")}
                   disabled={!!exporting || !data || data.total === 0}
                   title="Filtrlangan ro'yxatni Excel (.xlsx) qilib yuklab olish"
-                  className="inline-flex items-center gap-1.5 px-3.5 !py-2 text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 rounded-full transition-colors disabled:opacity-50 disabled:pointer-events-none"
+                  className="inline-flex items-center gap-1.5 px-4 h-11 text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 rounded-full transition-colors disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {exporting === "xlsx" ? (
                     <Spinner />
@@ -856,7 +856,7 @@ export default function StudentsPage() {
                   onClick={() => handleExport("pdf")}
                   disabled={!!exporting || !data || data.total === 0}
                   title="Filtrlangan ro'yxatni PDF qilib yuklab olish"
-                  className="inline-flex items-center gap-1.5 px-3.5 !py-2 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/30 rounded-full transition-colors disabled:opacity-50 disabled:pointer-events-none"
+                  className="inline-flex items-center gap-1.5 px-4 h-11 text-sm font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-900/20 hover:bg-rose-100 dark:hover:bg-rose-900/30 rounded-full transition-colors disabled:opacity-50 disabled:pointer-events-none"
                 >
                   {exporting === "pdf" ? (
                     <Spinner />
@@ -961,7 +961,7 @@ export default function StudentsPage() {
                     }))}
                 />
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                  <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                     Guruh
                   </label>
                   <input
@@ -982,7 +982,7 @@ export default function StudentsPage() {
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                  <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                     Range guruh
                   </label>
                   <div className="flex items-center gap-1.5">
@@ -1018,18 +1018,18 @@ export default function StudentsPage() {
                     />
                   </div>
                   {grRangeInvalid ? (
-                    <p className="mt-1 text-[10px] text-red-500 dark:text-red-400">
+                    <p className="mt-1 text-[0.625rem] text-red-500 dark:text-red-400">
                       Boshlang'ich guruh oxirgisidan katta &mdash; kesma
                       qo'llanmadi
                     </p>
                   ) : (
-                    <p className="mt-1 text-[10px] text-gray-400 dark:text-slate-500">
+                    <p className="mt-1 text-[0.625rem] text-gray-400 dark:text-slate-500">
                       Ikkala chegara ham kiradi (masalan 1&ndash;34)
                     </p>
                   )}
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                  <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                     Sana (dan)
                   </label>
                   <input
@@ -1043,7 +1043,7 @@ export default function StudentsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                  <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                     Sana (gacha)
                   </label>
                   <input
@@ -1268,8 +1268,9 @@ export default function StudentsPage() {
         className={`detail-panel-wrapper flex-shrink-0 ${selected ? "open" : "closed"}`}
       >
         {selected && (
-          <div className="w-[460px] animate-slide-in-right" key={selected.id}>
-            <div className="glass-card overflow-hidden sticky top-4">
+          <div className="w-full lg:w-[28.75rem] animate-slide-in-right" key={selected.id}>
+            {/* lg+: sticky — uzun karta viewport'dan oshsa ichida skroll bo'ladi */}
+            <div className="glass-card overflow-hidden lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
               {/* Header with photo */}
               <div className="relative bg-gradient-to-br from-primary-600 to-primary-700 dark:from-primary-700 dark:to-primary-800 px-6 pt-5 pb-5">
                 <div className="flex items-start gap-4">
@@ -1394,7 +1395,7 @@ export default function StudentsPage() {
                   </div>
                   {selected.is_applied && selected.desc_apply && (
                     <div className="mt-3 px-3 py-2 bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-800/40 rounded-lg">
-                      <p className="text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-500 font-semibold mb-1">
+                      <p className="text-[0.625rem] uppercase tracking-wider text-amber-600 dark:text-amber-500 font-semibold mb-1">
                         Ariza izohi
                       </p>
                       <p className="text-xs text-amber-800 dark:text-amber-300 whitespace-pre-wrap break-words">
@@ -1496,7 +1497,7 @@ export default function StudentsPage() {
                         {selected.ps_data.embedding ? (
                           <>
                             <div className="bg-gray-50 dark:bg-slate-800 rounded-lg px-3 py-2 max-h-16 overflow-hidden relative">
-                              <p className="text-[10px] font-mono text-gray-500 dark:text-slate-400 leading-tight break-all line-clamp-3">
+                              <p className="text-[0.625rem] font-mono text-gray-500 dark:text-slate-400 leading-tight break-all line-clamp-3">
                                 [
                                 {selected.ps_data.embedding.length > 200
                                   ? selected.ps_data.embedding.slice(0, 200) +
@@ -1506,7 +1507,7 @@ export default function StudentsPage() {
                               </p>
                               <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-gray-50 dark:from-slate-800 to-transparent" />
                             </div>
-                            <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
+                            <p className="text-[0.625rem] text-gray-400 dark:text-slate-500 mt-1">
                               {selected.ps_data.embedding.split(",").length}{" "}
                               o'lcham
                             </p>
@@ -2087,7 +2088,7 @@ export default function StudentsPage() {
                         maxLength={255}
                         className="input-field w-full resize-y"
                       />
-                      <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
+                      <p className="text-[0.625rem] text-gray-400 dark:text-slate-500 mt-1">
                         {(form.desc_apply || "").length}/255
                       </p>
                     </ModalField>
@@ -2140,7 +2141,7 @@ export default function StudentsPage() {
                         onChange={(e) => setField("ps_img", e.target.value)}
                         placeholder="data:image/jpeg;base64,..."
                         rows={3}
-                        className="input-field w-full font-mono text-[11px] resize-y"
+                        className="input-field w-full font-mono text-[0.6875rem] resize-y"
                       />
                       {form.ps_img && (
                         <div className="mt-2 flex items-center gap-3">
@@ -2157,7 +2158,7 @@ export default function StudentsPage() {
                                 "none";
                             }}
                           />
-                          <span className="text-[10px] text-gray-400 dark:text-slate-500">
+                          <span className="text-[0.625rem] text-gray-400 dark:text-slate-500">
                             {(form.ps_img.length / 1024).toFixed(1)} KB
                           </span>
                         </div>
@@ -2171,10 +2172,10 @@ export default function StudentsPage() {
                         }
                         placeholder="0.0123, -0.0456, ..."
                         rows={3}
-                        className="input-field w-full font-mono text-[11px] resize-y"
+                        className="input-field w-full font-mono text-[0.6875rem] resize-y"
                       />
                       {form.ps_embedding && (
-                        <p className="text-[10px] text-gray-400 dark:text-slate-500 mt-1">
+                        <p className="text-[0.625rem] text-gray-400 dark:text-slate-500 mt-1">
                           {form.ps_embedding.split(",").length} o'lcham
                         </p>
                       )}
@@ -2218,7 +2219,7 @@ function Spinner() {
 
 function UpdateIcon() {
   return (
-    <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -2231,7 +2232,7 @@ function UpdateIcon() {
 
 function GenderIcon() {
   return (
-    <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <svg className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -2287,7 +2288,7 @@ function FilterSelect({
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+      <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
         {label}
       </label>
       <Md3Select
@@ -2311,7 +2312,7 @@ function TH({
 }) {
   return (
     <th
-      className={`px-3 py-3 font-semibold text-[11px] uppercase tracking-wider text-gray-400 dark:text-slate-500 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"}`}
+      className={`px-3 3xl:px-4 py-3 font-semibold text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"}`}
     >
       {children}
     </th>
@@ -2329,7 +2330,7 @@ function TD({
 }) {
   return (
     <td
-      className={`px-3 py-2.5 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"} ${className}`}
+      className={`px-3 3xl:px-4 py-2.5 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"} ${className}`}
     >
       {children}
     </td>
@@ -2403,7 +2404,7 @@ function DetailRow({
         {label}
       </span>
       <span
-        className={`text-sm text-right truncate max-w-[220px] ${bold ? "font-bold text-gray-900 dark:text-white" : "font-medium text-gray-700 dark:text-slate-300"} ${mono ? "font-mono" : ""}`}
+        className={`text-sm text-right truncate max-w-[13.75rem] ${bold ? "font-bold text-gray-900 dark:text-white" : "font-medium text-gray-700 dark:text-slate-300"} ${mono ? "font-mono" : ""}`}
         title={value || undefined}
       >
         {value || "—"}

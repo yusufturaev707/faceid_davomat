@@ -964,7 +964,7 @@ export default function TestSessionDetailPage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div className="w-full">
       {/* Header */}
       <div className="flex items-center gap-4 mb-6">
         <Link
@@ -1777,14 +1777,14 @@ export default function TestSessionDetailPage() {
             {excelError && <ErrorBox message={excelError} />}
 
             {/* Help / instructions */}
-            <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800/40 text-[13px] text-sky-900 dark:text-sky-200 space-y-1.5">
+            <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800/40 text-[0.8125rem] text-sky-900 dark:text-sky-200 space-y-1.5">
               <p className="font-semibold flex items-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 Talab qilinadigan ustunlar
               </p>
-              <p className="text-[12px] leading-relaxed">
+              <p className="text-[0.75rem] leading-relaxed">
                 <code className="font-mono">last_name</code>, <code className="font-mono">first_name</code>,{" "}
                 <code className="font-mono">middle_name</code>, <code className="font-mono">imei</code>,{" "}
                 <code className="font-mono">ps_ser</code>, <code className="font-mono">ps_num</code>,{" "}
@@ -1792,7 +1792,7 @@ export default function TestSessionDetailPage() {
                 <code className="font-mono">smena number</code>, <code className="font-mono">gr_n</code>,{" "}
                 <code className="font-mono">e_date</code>, <code className="font-mono">subject_name</code>
               </p>
-              <ul className="text-[12px] list-disc pl-5 space-y-0.5 mt-1">
+              <ul className="text-[0.75rem] list-disc pl-5 space-y-0.5 mt-1">
                 <li>Birinchi qator — sarlavha. Keyingilar — qatorlar.</li>
                 <li><strong>smena number</strong> bo'yicha sessiyadagi smenaga bog'lanadi (sana = <code className="font-mono">e_date</code>).</li>
                 <li>Yuklab olingach FIO va rasm GTSP xizmatidan avtomatik to'ldiriladi.</li>
@@ -1830,7 +1830,7 @@ export default function TestSessionDetailPage() {
                   disabled:opacity-50 disabled:cursor-not-allowed"
               />
               {excelFile && (
-                <p className="mt-2 text-[12px] text-gray-500 dark:text-slate-400">
+                <p className="mt-2 text-[0.75rem] text-gray-500 dark:text-slate-400">
                   Tanlandi: <span className="font-medium text-gray-700 dark:text-slate-300">{excelFile.name}</span>{" "}
                   <span className="text-gray-400 dark:text-slate-500">
                     ({Math.ceil(excelFile.size / 1024)} KB)
@@ -1839,7 +1839,7 @@ export default function TestSessionDetailPage() {
               )}
             </Field>
 
-            <p className="text-[12px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-lg flex items-start gap-2">
+            <p className="text-[0.75rem] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 px-3 py-2 rounded-lg flex items-start gap-2">
               <svg className="w-4 h-4 mt-px shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
@@ -1937,10 +1937,10 @@ export default function TestSessionDetailPage() {
 
                   {passportResult.not_found.length > 0 && (
                     <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/40">
-                      <p className="text-[12px] font-semibold text-amber-800 dark:text-amber-200 mb-1">
+                      <p className="text-[0.75rem] font-semibold text-amber-800 dark:text-amber-200 mb-1">
                         Sessiyada topilmagan JSHSHIR'lar ({passportResult.not_found.length})
                       </p>
-                      <p className="text-[12px] font-mono text-amber-700 dark:text-amber-300 max-h-24 overflow-y-auto break-all">
+                      <p className="text-[0.75rem] font-mono text-amber-700 dark:text-amber-300 max-h-24 overflow-y-auto break-all">
                         {passportResult.not_found.join(", ")}
                       </p>
                     </div>
@@ -1948,10 +1948,10 @@ export default function TestSessionDetailPage() {
 
                   {passportResult.invalid.length > 0 && (
                     <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200/60 dark:border-rose-800/40 max-h-32 overflow-y-auto">
-                      <p className="text-[12px] font-semibold text-rose-800 dark:text-rose-200 mb-1">
+                      <p className="text-[0.75rem] font-semibold text-rose-800 dark:text-rose-200 mb-1">
                         Xato qatorlar ({passportResult.invalid.length})
                       </p>
-                      <ul className="text-[12px] text-rose-700 dark:text-rose-300 space-y-0.5">
+                      <ul className="text-[0.75rem] text-rose-700 dark:text-rose-300 space-y-0.5">
                         {passportResult.invalid.slice(0, 50).map((it) => (
                           <li key={it.row}>
                             <span className="font-mono">#{it.row}</span>{" "}
@@ -1964,10 +1964,10 @@ export default function TestSessionDetailPage() {
 
                   {passportResult.failed && passportResult.failed.length > 0 && (
                     <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200/60 dark:border-rose-800/40 max-h-32 overflow-y-auto">
-                      <p className="text-[12px] font-semibold text-rose-800 dark:text-rose-200 mb-1">
+                      <p className="text-[0.75rem] font-semibold text-rose-800 dark:text-rose-200 mb-1">
                         PSN javob bermagan PINFL'lar ({passportResult.failed.length})
                       </p>
-                      <ul className="text-[12px] text-rose-700 dark:text-rose-300 space-y-0.5">
+                      <ul className="text-[0.75rem] text-rose-700 dark:text-rose-300 space-y-0.5">
                         {passportResult.failed.slice(0, 50).map((it) => (
                           <li key={it.pinfl}>
                             <span className="font-mono">{it.pinfl}</span> — {it.error}
@@ -2027,7 +2027,7 @@ export default function TestSessionDetailPage() {
                   </div>
 
                   {/* Yo'riqnoma */}
-                  <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800/40 text-[13px] text-sky-900 dark:text-sky-200 space-y-1.5">
+                  <div className="p-4 rounded-xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200/60 dark:border-sky-800/40 text-[0.8125rem] text-sky-900 dark:text-sky-200 space-y-1.5">
                     <p className="font-semibold flex items-center gap-2">
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -2050,17 +2050,17 @@ export default function TestSessionDetailPage() {
                       )}
                     </p>
                     {passportMode === "image" ? (
-                      <p className="text-[12px] leading-relaxed">
+                      <p className="text-[0.75rem] leading-relaxed">
                         <strong>jshshir</strong> bo'yicha shu sessiyadagi talaba topiladi
                         va pasport rasmi (<code className="font-mono">ps_img</code>)
                         yangilanadi. Topilmagan JSHSHIR'lar o'tkazib yuboriladi.
                       </p>
                     ) : passportMode === "psn" ? (
-                      <p className="text-[12px] leading-relaxed">
+                      <p className="text-[0.75rem] leading-relaxed">
                         Faqat <strong>PINFL</strong> ro'yxatini joylashtiring.
                       </p>
                     ) : (
-                      <p className="text-[12px] leading-relaxed">
+                      <p className="text-[0.75rem] leading-relaxed">
                         <strong>jshshir</strong> bo'yicha shu sessiyadagi talaba topiladi
                         va passport seriyasi/raqami yangilanadi. Topilmagan JSHSHIR'lar
                         o'tkazib yuboriladi.
@@ -2080,14 +2080,14 @@ export default function TestSessionDetailPage() {
                           disabled={passportSubmitting}
                           rows={6}
                           placeholder={"32401200012345\tAA\t1234567\n33301200067890\tAB\t7654321"}
-                          className="input-field w-full font-mono text-[13px] resize-y"
+                          className="input-field w-full font-mono text-[0.8125rem] resize-y"
                         />
                       </Field>
 
                       {/* Jonli ko'rinish (preview) */}
                       {parsed.length > 0 && (
                         <div className="rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden">
-                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[12px]">
+                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[0.75rem]">
                             <span className="font-medium text-gray-600 dark:text-slate-300">
                               {parsed.length} qator aniqlandi
                             </span>
@@ -2098,7 +2098,7 @@ export default function TestSessionDetailPage() {
                             )}
                           </div>
                           <div className="max-h-44 overflow-y-auto">
-                            <table className="w-full text-[12px]">
+                            <table className="w-full text-[0.75rem]">
                               <thead className="sticky top-0 bg-white dark:bg-slate-800">
                                 <tr className="text-left text-gray-400 dark:text-slate-500">
                                   <th className="px-3 py-1.5 font-medium">#</th>
@@ -2154,14 +2154,14 @@ export default function TestSessionDetailPage() {
                             "32401200012345\t/9j/4AAQSkZJRgABAQAA...\n" +
                             "33301200067890\tdata:image/png;base64,iVBORw0KGgo..."
                           }
-                          className="input-field w-full font-mono text-[13px] resize-y"
+                          className="input-field w-full font-mono text-[0.8125rem] resize-y"
                         />
                       </Field>
 
                       {/* Jonli ko'rinish (preview) */}
                       {parsedImgs.length > 0 && (
                         <div className="rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden">
-                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[12px]">
+                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[0.75rem]">
                             <span className="font-medium text-gray-600 dark:text-slate-300">
                               {parsedImgs.length} qator aniqlandi
                             </span>
@@ -2172,7 +2172,7 @@ export default function TestSessionDetailPage() {
                             )}
                           </div>
                           <div className="max-h-56 overflow-y-auto">
-                            <table className="w-full text-[12px]">
+                            <table className="w-full text-[0.75rem]">
                               <thead className="sticky top-0 bg-white dark:bg-slate-800">
                                 <tr className="text-left text-gray-400 dark:text-slate-500">
                                   <th className="px-3 py-1.5 font-medium">#</th>
@@ -2238,14 +2238,14 @@ export default function TestSessionDetailPage() {
                           disabled={passportSubmitting}
                           rows={6}
                           placeholder={"32401200012345\n33301200067890"}
-                          className="input-field w-full font-mono text-[13px] resize-y"
+                          className="input-field w-full font-mono text-[0.8125rem] resize-y"
                         />
                       </Field>
 
                       {/* Jonli ko'rinish (preview) */}
                       {parsedPinfls.length > 0 && (
                         <div className="rounded-xl border border-gray-200 dark:border-slate-700 overflow-hidden">
-                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[12px]">
+                          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-slate-700/40 text-[0.75rem]">
                             <span className="font-medium text-gray-600 dark:text-slate-300">
                               {parsedPinfls.length} PINFL aniqlandi
                             </span>
@@ -2256,7 +2256,7 @@ export default function TestSessionDetailPage() {
                             )}
                           </div>
                           <div className="max-h-44 overflow-y-auto">
-                            <table className="w-full text-[12px]">
+                            <table className="w-full text-[0.75rem]">
                               <thead className="sticky top-0 bg-white dark:bg-slate-800">
                                 <tr className="text-left text-gray-400 dark:text-slate-500">
                                   <th className="px-3 py-1.5 font-medium">#</th>
@@ -2340,7 +2340,7 @@ export default function TestSessionDetailPage() {
 
               {/* Faol imtihon — eng kuchli ogohlantirish */}
               {isActiveSession && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-300 dark:border-red-800/60 text-[13px] text-red-900 dark:text-red-200 space-y-1.5">
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-300 dark:border-red-800/60 text-[0.8125rem] text-red-900 dark:text-red-200 space-y-1.5">
                   <p className="font-bold flex items-center gap-2">
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -2364,7 +2364,7 @@ export default function TestSessionDetailPage() {
 
               {/* Faol bo'lmagan, lekin oxirgi smena — o'rta darajadagi ogohlantirish */}
               {willResetState && !isActiveSession && (
-                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-[13px] text-amber-900 dark:text-amber-200 space-y-1.5">
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 text-[0.8125rem] text-amber-900 dark:text-amber-200 space-y-1.5">
                   <p className="font-semibold flex items-center gap-2">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -2460,7 +2460,7 @@ function ResultStat({
   return (
     <div className={`flex flex-col items-center justify-center py-3 rounded-xl border ${tones[tone]}`}>
       <span className="text-2xl font-bold tabular-nums">{value}</span>
-      <span className="text-[12px] font-medium mt-0.5">{label}</span>
+      <span className="text-[0.75rem] font-medium mt-0.5">{label}</span>
     </div>
   );
 }

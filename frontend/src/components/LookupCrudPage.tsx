@@ -421,7 +421,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
           {filters && filters.length > 0 && (
             <div className="flex flex-wrap items-center gap-2">
               {filters.map((f) => (
-                <div key={f.key} className="min-w-[170px] flex-1 sm:flex-none">
+                <div key={f.key} className="min-w-[10.625rem] flex-1 sm:flex-none">
                   <Md3Select
                     value={filterValues[f.key] ?? ""}
                     onChange={(v) =>
@@ -458,23 +458,23 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
       {/* Table */}
       <div className="glass-card overflow-hidden">
         <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: "touch" }}>
-        <table className="w-full min-w-[600px] border-collapse">
+        <table className="w-full min-w-[37.5rem] border-collapse">
           <thead>
             <tr className="bg-gray-50/70 dark:bg-slate-800/40 border-b border-gray-200/70 dark:border-slate-700/50">
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className="text-left px-5 py-3.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap"
+                  className="text-left px-5 py-3.5 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap"
                 >
                   {col.label}
                 </th>
               ))}
               {hasStatus && (
-                <th className="text-left px-5 py-3.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap">
+                <th className="text-left px-5 py-3.5 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap">
                   Holat
                 </th>
               )}
-              <th className="text-right px-5 py-3.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap">
+              <th className="text-right px-5 py-3.5 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-[0.08em] whitespace-nowrap">
                 Amallar
               </th>
             </tr>
@@ -502,7 +502,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
                       ? col.render((item as any)[col.key], item)
                       : ci === 0
                         ? (
-                            <span className="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-700/50 text-gray-500 dark:text-slate-400 font-mono tabular-nums text-[11px] font-medium ring-1 ring-inset ring-gray-200/50 dark:ring-slate-600/40 group-hover:bg-primary-100/60 group-hover:text-primary-700 dark:group-hover:bg-primary-900/30 dark:group-hover:text-primary-300 transition-colors">
+                            <span className="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-slate-700/50 text-gray-500 dark:text-slate-400 font-mono tabular-nums text-[0.6875rem] font-medium ring-1 ring-inset ring-gray-200/50 dark:ring-slate-600/40 group-hover:bg-primary-100/60 group-hover:text-primary-700 dark:group-hover:bg-primary-900/30 dark:group-hover:text-primary-300 transition-colors">
                               {rowNumbering ? rowNumber : (item as any)[col.key]}
                             </span>
                           )
@@ -541,7 +541,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
                         className="inline-flex items-center justify-center w-9 h-9 rounded-full text-gray-400 hover:text-primary-600 hover:bg-primary-100/70 dark:hover:bg-primary-900/30 transition-colors"
                         title="Tahrirlash"
                       >
-                        <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                         </svg>
                       </button>
@@ -552,7 +552,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
                         className="inline-flex items-center justify-center w-9 h-9 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-100/70 dark:hover:bg-red-900/30 transition-colors"
                         title="O'chirish"
                       >
-                        <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-[1.125rem] h-[1.125rem]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                       </button>
@@ -626,7 +626,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white leading-tight">
                   {editingItem ? "Tahrirlash" : "Yangi qo'shish"}
                 </h3>
-                <p className="text-[12px] text-gray-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
+                <p className="text-[0.75rem] text-gray-500 dark:text-slate-400 leading-tight mt-0.5 truncate">
                   {title}
                 </p>
               </div>
@@ -663,7 +663,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
                     />
                   ) : (
                     <div key={f.key}>
-                      <label className="block text-[13px] font-semibold text-gray-700 dark:text-slate-300 mb-1.5">
+                      <label className="block text-[0.8125rem] font-semibold text-gray-700 dark:text-slate-300 mb-1.5">
                         {f.label}
                         {f.required && <span className="text-red-500 ml-0.5">*</span>}
                       </label>
@@ -723,7 +723,7 @@ export default function LookupCrudPage<T extends { id: number; is_active?: boole
               >
                 Bekor qilish
               </button>
-              <button onClick={handleSave} disabled={saving} className="btn-primary min-w-[110px]">
+              <button onClick={handleSave} disabled={saving} className="btn-primary min-w-[6.875rem]">
                 {saving ? (
                   <>
                     <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -837,12 +837,12 @@ function ToggleField({
       onClick={() => onChange(!checked)}
       className="w-full flex items-center justify-between gap-3 px-3.5 h-12 rounded-xl border border-gray-300 dark:border-slate-600 bg-surface dark:bg-slate-800 hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors text-left"
     >
-      <span className="text-[13px] font-semibold text-gray-700 dark:text-slate-300">
+      <span className="text-[0.8125rem] font-semibold text-gray-700 dark:text-slate-300">
         {label}
       </span>
       <span className="flex items-center gap-2.5 shrink-0">
         <span
-          className={`text-[12px] font-semibold ${
+          className={`text-[0.75rem] font-semibold ${
             checked
               ? "text-primary-600 dark:text-primary-400"
               : "text-gray-400 dark:text-slate-500"

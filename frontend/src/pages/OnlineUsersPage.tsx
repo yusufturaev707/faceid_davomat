@@ -170,7 +170,7 @@ export default function OnlineUsersPage() {
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span
-                        className={`relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-bold text-[13px] ${
+                        className={`relative w-9 h-9 rounded-full flex items-center justify-center shrink-0 font-bold text-[0.8125rem] ${
                           u.is_online
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                             : "bg-gray-100 text-gray-500 dark:bg-slate-700/60 dark:text-slate-300"
@@ -182,15 +182,15 @@ export default function OnlineUsersPage() {
                         )}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                        <span className="block text-[0.8125rem] font-semibold text-gray-900 dark:text-white truncate">
                           {u.username}
                         </span>
-                        <span className="block text-[11px] text-gray-400 dark:text-slate-500 truncate">
+                        <span className="block text-[0.6875rem] text-gray-400 dark:text-slate-500 truncate">
                           {u.full_name || u.role || "—"}
                         </span>
                       </span>
                     </span>
-                    <span className="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold text-gray-500 dark:text-slate-400">
+                    <span className="flex items-center gap-1.5 shrink-0 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400">
                       <MonitorIcon className="w-3.5 h-3.5" />
                       {u.online_device_count}/{u.device_count}
                     </span>
@@ -205,16 +205,16 @@ export default function OnlineUsersPage() {
                 <>
                   <div className="flex items-center justify-between gap-2 mb-3 pb-3 border-b border-gray-100 dark:border-slate-700/50">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-bold text-gray-900 dark:text-white truncate">
+                      <p className="text-[0.8125rem] font-bold text-gray-900 dark:text-white truncate">
                         {selected.username}
                       </p>
-                      <p className="text-[11px] text-gray-400 dark:text-slate-500">
+                      <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
                         {selected.online_device_count} ta qurilmadan online ·{" "}
                         {selected.device_count} ta sessiya
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[0.6875rem] font-bold ${
                         selected.is_online
                           ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                           : "bg-gray-100 text-gray-500 dark:bg-slate-700/50 dark:text-slate-300"
@@ -244,18 +244,18 @@ export default function OnlineUsersPage() {
                           <MonitorIcon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-[12.5px] font-semibold text-gray-800 dark:text-slate-100 leading-tight">
+                          <p className="text-[0.78125rem] font-semibold text-gray-800 dark:text-slate-100 leading-tight">
                             Qurilma {i + 1}
-                            <span className="ml-1.5 text-[10.5px] font-normal text-gray-400 dark:text-slate-500">
+                            <span className="ml-1.5 text-[0.65625rem] font-normal text-gray-400 dark:text-slate-500">
                               #{d.family_id.slice(0, 8)}
                             </span>
                           </p>
-                          <p className="text-[11px] text-gray-400 dark:text-slate-500">
+                          <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
                             Oxirgi faollik: {relTime(d.last_active)}
                           </p>
                         </div>
                         <span
-                          className={`shrink-0 inline-flex items-center gap-1 text-[10.5px] font-bold ${
+                          className={`shrink-0 inline-flex items-center gap-1 text-[0.65625rem] font-bold ${
                             d.is_online
                               ? "text-emerald-600 dark:text-emerald-400"
                               : "text-gray-400 dark:text-slate-500"

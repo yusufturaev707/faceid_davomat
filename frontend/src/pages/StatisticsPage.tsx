@@ -601,9 +601,9 @@ export default function StatisticsPage() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
             </span>
-            <span className="text-[12px] font-semibold">Real vaqt</span>
+            <span className="text-[0.75rem] font-semibold">Real vaqt</span>
             {lastUpdated && (
-              <span className="text-[11px] text-emerald-600/80 dark:text-emerald-400/80">
+              <span className="text-[0.6875rem] text-emerald-600/80 dark:text-emerald-400/80">
                 {lastUpdated.toLocaleTimeString("uz-UZ")}
               </span>
             )}
@@ -707,7 +707,7 @@ export default function StatisticsPage() {
             }
           >
             {scope === "overall" ? (
-              <div className="h-9 px-3 w-full flex items-center gap-2 rounded-xl border border-primary-200/70 dark:border-primary-800/40 bg-primary-50/70 dark:bg-primary-900/15 text-primary-700 dark:text-primary-300 font-semibold text-[13px]">
+              <div className="h-9 px-3 w-full flex items-center gap-2 rounded-xl border border-primary-200/70 dark:border-primary-800/40 bg-primary-50/70 dark:bg-primary-900/15 text-primary-700 dark:text-primary-300 font-semibold text-[0.8125rem]">
                 <LayersIcon className="w-4 h-4 shrink-0" />
                 <span className="truncate">
                   Butun sessiya · {dayOptions.length} ta kun
@@ -747,7 +747,7 @@ export default function StatisticsPage() {
 
         {/* Tanlangan statuslar — kompakt chiplar qatori (faqat tegishlilarini ko'rsatamiz) */}
         {(selectedState || (stats && stats.session_state_key != null)) && (
-          <div className="flex flex-wrap items-center gap-1.5 mt-3.5 sm:mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/50 text-[10.5px]">
+          <div className="flex flex-wrap items-center gap-1.5 mt-3.5 sm:mt-4 pt-3 border-t border-gray-100 dark:border-slate-700/50 text-[0.65625rem]">
             {selectedState && (
               <span
                 className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md ${stateColor.chipText} bg-gray-100 dark:bg-slate-700/40`}
@@ -819,7 +819,7 @@ export default function StatisticsPage() {
           {/* Ko'lam konteksti — qaysi ko'rinish ko'rsatilmoqda + Excel eksport */}
           <div className="flex flex-wrap items-center gap-2 mb-2 sm:mb-2.5">
             <ScopeBadge scope={stats.scope} />
-            <span className="text-[12px] sm:text-[12.5px] font-medium text-gray-600 dark:text-slate-300">
+            <span className="text-[0.75rem] sm:text-[0.78125rem] font-medium text-gray-600 dark:text-slate-300">
               {scopeContextLabel(stats)}
             </span>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
@@ -838,7 +838,7 @@ export default function StatisticsPage() {
                   type="button"
                   onClick={handleExport}
                   disabled={exporting}
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[12.5px] font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[0.78125rem] font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white shadow-sm transition-colors"
                   title="Tanlangan statistikani Excel (.xlsx) hisobotiga yuklab olish"
                 >
                   {exporting ? (
@@ -859,7 +859,7 @@ export default function StatisticsPage() {
                   type="button"
                   onClick={handleExportAbsentees}
                   disabled={exportingAbsentees}
-                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[12.5px] font-semibold border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-60 disabled:cursor-not-allowed bg-transparent shadow-sm transition-colors dark:text-emerald-400 dark:border-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[0.78125rem] font-semibold border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-60 disabled:cursor-not-allowed bg-transparent shadow-sm transition-colors dark:text-emerald-400 dark:border-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
                   title="Tanlangan ko'lam uchun kelmaganlar ro'yxatini Excel (.xlsx) ga yuklab olish (sana → region → zone → smena → guruh tartibida)"
                 >
                   {exportingAbsentees ? (
@@ -906,14 +906,14 @@ export default function StatisticsPage() {
 
           {/* Region cardlari */}
           <div className="flex items-center justify-between gap-3 mb-2 sm:mb-3">
-            <span className="text-[12px] sm:text-[12.5px] font-medium text-gray-600 dark:text-slate-300">
+            <span className="text-[0.75rem] sm:text-[0.78125rem] font-medium text-gray-600 dark:text-slate-300">
               Viloyatlar bo'yicha taqsimot - {stats.regions.length} ta viloyat
             </span>
             {stats.regions.length > 0 && (
               <button
                 type="button"
                 onClick={() => setShowAllRegions(true)}
-                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[12.5px] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 ring-1 ring-primary-200/60 dark:ring-primary-700/50 transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[0.78125rem] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 ring-1 ring-primary-200/60 dark:ring-primary-700/50 transition-colors shrink-0"
                 title="Barcha viloyatlarni bitta jadvalda ko'rish"
               >
                 <TableIcon className="w-4 h-4" />
@@ -993,7 +993,7 @@ function StepField({
     <div>
       <div className="flex items-center gap-1.5 mb-1">
         <span
-          className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold leading-none transition-colors ${badgeCls}`}
+          className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[0.625rem] font-bold leading-none transition-colors ${badgeCls}`}
           aria-hidden
         >
           {done ? (
@@ -1014,7 +1014,7 @@ function StepField({
             step
           )}
         </span>
-        <span className={`text-[12px] font-semibold leading-none ${labelCls}`}>
+        <span className={`text-[0.75rem] font-semibold leading-none ${labelCls}`}>
           {label}
         </span>
       </div>
@@ -1091,7 +1091,7 @@ function ScopeTabs({
             aria-selected={active}
             disabled={disabled}
             onClick={() => onChange(t.key)}
-            className={`flex-1 inline-flex items-center justify-center gap-1 px-1.5 h-8 rounded-[10px] text-[12px] font-semibold transition-all duration-200 ${
+            className={`flex-1 inline-flex items-center justify-center gap-1 px-1.5 h-8 rounded-[0.625rem] text-[0.75rem] font-semibold transition-all duration-200 ${
               active
                 ? "bg-white dark:bg-slate-900 text-primary-700 dark:text-primary-300 shadow-sm ring-1 ring-primary-200/60 dark:ring-primary-700/50"
                 : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200"
@@ -1117,7 +1117,7 @@ function ScopeBadge({ scope }: { scope: StatsScope }) {
         : "bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[11.5px] font-bold ${tone}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 h-7 rounded-full text-[0.71875rem] font-bold ${tone}`}
     >
       {meta.icon("w-3.5 h-3.5")}
       {meta.label}
@@ -1158,7 +1158,7 @@ function AlphabetToggle({
             aria-pressed={active}
             disabled={disabled}
             onClick={() => onChange(o.key)}
-            className={`inline-flex items-center justify-center px-2.5 h-7 rounded-full text-[11.5px] font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center justify-center px-2.5 h-7 rounded-full text-[0.71875rem] font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed ${
               active
                 ? "bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 shadow-sm ring-1 ring-emerald-200/60 dark:ring-emerald-700/50"
                 : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200"
@@ -1212,7 +1212,7 @@ function OrderToggle({
             disabled={disabled}
             onClick={() => onChange(o.key)}
             title={o.title}
-            className={`inline-flex items-center justify-center px-2.5 h-7 rounded-full text-[11.5px] font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed ${
+            className={`inline-flex items-center justify-center px-2.5 h-7 rounded-full text-[0.71875rem] font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed ${
               active
                 ? "bg-white dark:bg-slate-900 text-primary-700 dark:text-primary-300 shadow-sm ring-1 ring-primary-200/60 dark:ring-primary-700/50"
                 : "text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200"
@@ -1296,7 +1296,7 @@ function SummaryCard({
         >
           {icon}
         </div>
-        <p className="min-w-0 flex-1 text-[12px] sm:text-[13px] font-semibold text-gray-600 dark:text-slate-300 leading-snug">
+        <p className="min-w-0 flex-1 text-[0.75rem] sm:text-[0.8125rem] font-semibold text-gray-600 dark:text-slate-300 leading-snug">
           {title}
         </p>
       </div>
@@ -1307,7 +1307,7 @@ function SummaryCard({
         {breakdown.total.toLocaleString("uz-UZ")}
       </p>
       {/* Gender breakdown */}
-      <div className="relative mt-3 sm:mt-3.5 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-[11.5px]">
+      <div className="relative mt-3 sm:mt-3.5 flex flex-wrap items-center gap-1.5 text-[0.6875rem] sm:text-[0.71875rem]">
         <GenderChip gender="male" count={breakdown.male} />
         <GenderChip gender="female" count={breakdown.female} />
         {breakdown.unknown > 0 && (
@@ -1337,7 +1337,7 @@ function CheatingCard({ cheating }: { cheating: StatGroup["cheating"] }) {
         >
           <ShieldIcon />
         </div>
-        <p className="min-w-0 flex-1 text-[12px] sm:text-[13px] font-semibold text-gray-600 dark:text-slate-300 leading-snug">
+        <p className="min-w-0 flex-1 text-[0.75rem] sm:text-[0.8125rem] font-semibold text-gray-600 dark:text-slate-300 leading-snug">
           Chetlatilgan
         </p>
       </div>
@@ -1348,7 +1348,7 @@ function CheatingCard({ cheating }: { cheating: StatGroup["cheating"] }) {
         {cheating.total.toLocaleString("uz-UZ")}
       </p>
       {/* Joy bo'yicha breakdown */}
-      <div className="relative mt-3 sm:mt-3.5 flex flex-wrap items-center gap-1.5 text-[11px] sm:text-[11.5px]">
+      <div className="relative mt-3 sm:mt-3.5 flex flex-wrap items-center gap-1.5 text-[0.6875rem] sm:text-[0.71875rem]">
         <span
           title="Binoga kirishda"
           className="inline-flex items-center gap-1 px-2 py-1 rounded-lg font-medium leading-none bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
@@ -1442,11 +1442,11 @@ function AttendanceDonut({ pct }: { pct: number }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
-          className={`text-2xl sm:text-[28px] font-extrabold tabular-nums leading-none ${tone.text}`}
+          className={`text-2xl sm:text-[1.75rem] font-extrabold tabular-nums leading-none ${tone.text}`}
         >
           {pct}%
         </span>
-        <span className="mt-1 text-[10.5px] font-semibold text-gray-500 dark:text-slate-400">
+        <span className="mt-1 text-[0.65625rem] font-semibold text-gray-500 dark:text-slate-400">
           Davomat
         </span>
       </div>
@@ -1475,7 +1475,7 @@ function InsightTile({
         <p className={`text-lg font-bold tabular-nums leading-none ${accent}`}>
           {value}
         </p>
-        <p className="mt-1 text-[11px] font-medium text-gray-500 dark:text-slate-400 truncate leading-none">
+        <p className="mt-1 text-[0.6875rem] font-medium text-gray-500 dark:text-slate-400 truncate leading-none">
           {label}
         </p>
       </div>
@@ -1510,10 +1510,10 @@ function RegionHighlight({
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[10.5px] font-semibold text-gray-400 dark:text-slate-500 leading-none">
+        <p className="text-[0.65625rem] font-semibold text-gray-400 dark:text-slate-500 leading-none">
           {label}
         </p>
-        <p className="mt-1 text-[12.5px] font-bold text-gray-800 dark:text-slate-100 truncate leading-tight">
+        <p className="mt-1 text-[0.78125rem] font-bold text-gray-800 dark:text-slate-100 truncate leading-tight">
           {region ? region.name || `#${region.number}` : "—"}
         </p>
       </div>
@@ -1586,7 +1586,7 @@ function OverviewPanel({
                 <p className="text-base font-bold tabular-nums text-gray-900 dark:text-white leading-none">
                   {participatedTotal.toLocaleString("uz-UZ")}
                 </p>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
+                <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
                   Qatnashdi
                 </p>
               </div>
@@ -1597,7 +1597,7 @@ function OverviewPanel({
                 <p className="text-base font-bold tabular-nums text-gray-900 dark:text-white leading-none">
                   {notParticipatedTotal.toLocaleString("uz-UZ")}
                 </p>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
+                <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
                   Qatnashmadi
                 </p>
               </div>
@@ -1608,7 +1608,7 @@ function OverviewPanel({
                 <p className="text-base font-bold tabular-nums text-gray-900 dark:text-white leading-none">
                   {t.toLocaleString("uz-UZ")}
                 </p>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
+                <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
                   Jami
                 </p>
               </div>
@@ -1652,10 +1652,10 @@ function OverviewPanel({
       {/* Jins taqsimoti — stacked bar */}
       <div className="mt-4 pt-4 border-t border-gray-100 dark:border-slate-700/50">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[12px] font-semibold text-gray-600 dark:text-slate-300">
+          <span className="text-[0.75rem] font-semibold text-gray-600 dark:text-slate-300">
             Jins taqsimoti
           </span>
-          <span className="flex items-center gap-3 text-[11px] font-medium">
+          <span className="flex items-center gap-3 text-[0.6875rem] font-medium">
             <span className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400">
               <MaleIcon className="w-3.5 h-3.5" />
               {male.toLocaleString("uz-UZ")} ({Math.round(pctOf(male))}%)
@@ -1886,19 +1886,19 @@ function RegionCard({
         <div className="flex items-center gap-2 min-w-0">
           {/* MD3 filled-tonal badge */}
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary-500 to-primary-700 text-white font-bold flex items-center justify-center shadow-sm shadow-primary-500/25 ring-1 ring-white/20 shrink-0">
-            <span className="text-[12px] tabular-nums leading-none">
+            <span className="text-[0.75rem] tabular-nums leading-none">
               {displayNumber}
             </span>
           </div>
           <p
-            className="min-w-0 truncate text-[13px] sm:text-sm font-semibold text-gray-900 dark:text-white leading-tight"
+            className="min-w-0 truncate text-[0.8125rem] sm:text-sm font-semibold text-gray-900 dark:text-white leading-tight"
             title={item.region_name || `Region #${item.region_number}`}
           >
             {item.region_name || `Region #${item.region_number}`}
           </p>
           {item.is_have_part && (
             <span
-              className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 ring-1 ring-violet-200/60 dark:ring-violet-800/40"
+              className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[0.59375rem] font-bold bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300 ring-1 ring-violet-200/60 dark:ring-violet-800/40"
               title="Bo'limlarga bo'lingan viloyat — binolar bo'lim bo'yicha ajratiladi"
             >
               <LayersIcon className="w-3 h-3" />
@@ -1909,7 +1909,7 @@ function RegionCard({
 
         {/* Davomat foizi — semantik rangda */}
         <span
-          className={`shrink-0 text-base sm:text-[17px] font-bold tabular-nums leading-none ${percentText}`}
+          className={`shrink-0 text-base sm:text-[1.0625rem] font-bold tabular-nums leading-none ${percentText}`}
         >
           {attendancePercent}%
         </span>
@@ -1950,7 +1950,7 @@ function RegionCard({
 
       {/* Footer — binolar soni + "ko'rsatish" affordance (faqat clickable bo'lsa) */}
       {onClick && (
-        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-500 dark:text-slate-400">
+        <div className="mt-2 flex items-center justify-between text-[0.6875rem] text-gray-500 dark:text-slate-400">
           <span className="inline-flex items-center gap-1">
             <BuildingIcon className="w-3.5 h-3.5" />
             <span>
@@ -1987,23 +1987,23 @@ const MINI_SIZE: Record<
 > = {
   sm: {
     box: "px-1.5 py-1",
-    label: "text-[9px] sm:text-[9.5px]",
-    value: "text-[13px] sm:text-sm",
-    gender: "text-[9px] sm:text-[9.5px]",
+    label: "text-[0.5625rem] sm:text-[0.59375rem]",
+    value: "text-[0.8125rem] sm:text-sm",
+    gender: "text-[0.5625rem] sm:text-[0.59375rem]",
     gicon: "w-2.5 h-2.5",
   },
   md: {
     box: "px-1.5 py-1 sm:px-2 sm:py-1.5",
-    label: "text-[10px] sm:text-[10.5px]",
-    value: "text-[15px] sm:text-lg",
-    gender: "text-[10px] sm:text-[10.5px]",
+    label: "text-[0.625rem] sm:text-[0.65625rem]",
+    value: "text-[0.9375rem] sm:text-lg",
+    gender: "text-[0.625rem] sm:text-[0.65625rem]",
     gicon: "w-3 h-3",
   },
   lg: {
     box: "px-2.5 py-2 sm:px-3 sm:py-2.5",
-    label: "text-[11px] sm:text-xs",
+    label: "text-[0.6875rem] sm:text-xs",
     value: "text-xl sm:text-2xl",
-    gender: "text-[11px]",
+    gender: "text-[0.6875rem]",
     gicon: "w-3.5 h-3.5",
   },
 };
@@ -2202,12 +2202,12 @@ function RegionZonesModal({
                   {region.region_name || `Region #${region.region_number}`}
                 </h3>
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-                  <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-none">
+                  <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 leading-none">
                     Binolar bo'yicha taqsimot · {region.zones.length} ta bino
                   </p>
                   {regionFull && regionFull.total > 0 && (
                     <span
-                      className="inline-flex items-center gap-1 px-1.5 h-5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800/50"
+                      className="inline-flex items-center gap-1 px-1.5 h-5 rounded-full text-[0.65625rem] font-semibold bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800/50"
                       title="Hamma talabgori kelgan guruhlar / barcha guruhlar"
                     >
                       <BadgeCheckIcon className="w-3 h-3" />
@@ -2256,7 +2256,7 @@ function RegionZonesModal({
             ) : (
               <>
                 <div className="flex items-end justify-between mb-1.5">
-                  <span className="text-[12px] font-semibold text-gray-700 dark:text-slate-300">
+                  <span className="text-[0.75rem] font-semibold text-gray-700 dark:text-slate-300">
                     Viloyat davomati
                   </span>
                   <span
@@ -2357,7 +2357,7 @@ function TableIcon({ className = "w-4 h-4" }: { className?: string }) {
 /** Jadval katakchasi ichidagi ixcham jins ko'rsatkichi (♂/♀). */
 function GenderInline({ g }: { g: GenderStat }) {
   return (
-    <div className="flex items-center justify-center gap-2 mt-0.5 text-[10.5px] text-gray-500 dark:text-slate-400">
+    <div className="flex items-center justify-center gap-2 mt-0.5 text-[0.65625rem] text-gray-500 dark:text-slate-400">
       <span className="inline-flex items-center gap-0.5" title="Erkak">
         <MaleIcon className="w-2.5 h-2.5 text-sky-500" />
         <span className="tabular-nums">{g.male.toLocaleString("uz-UZ")}</span>
@@ -2408,7 +2408,7 @@ function AllRegionsModal({
 
   const totalPct = pct(summary.attended.total, summary.total.total);
   const thCls =
-    "px-2.5 py-2.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 whitespace-nowrap";
+    "px-2.5 py-2.5 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400 whitespace-nowrap";
   const numCls = "px-2.5 py-2 text-center align-middle";
 
   return (
@@ -2434,7 +2434,7 @@ function AllRegionsModal({
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 dark:text-white truncate leading-tight">
                   Barcha viloyatlar bo'yicha taqsimot
                 </h3>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-none mt-1 truncate">
+                <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 leading-none mt-1 truncate">
                   {contextLabel} · {regions.length} ta viloyat
                 </p>
               </div>
@@ -2464,7 +2464,7 @@ function AllRegionsModal({
 
         {/* Body: jadval */}
         <div className="overflow-auto">
-          <table className="w-full min-w-[720px] border-collapse">
+          <table className="w-full min-w-[45rem] border-collapse">
             <thead className="sticky top-0 z-10 bg-gray-50 dark:bg-slate-800 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
               <tr>
                 <th className={`${thCls} text-center w-12`}>№</th>
@@ -2485,36 +2485,36 @@ function AllRegionsModal({
                     className="border-b border-gray-100 dark:border-slate-700/50 hover:bg-gray-50/80 dark:hover:bg-slate-700/30 transition-colors"
                   >
                     <td className="px-2.5 py-2 text-center">
-                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-[11px] font-bold tabular-nums">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-[0.6875rem] font-bold tabular-nums">
                         {regionDisplayNumber(r, orderKey)}
                       </span>
                     </td>
-                    <td className="px-2.5 py-2 text-left font-semibold text-gray-800 dark:text-slate-100 text-[13px]">
+                    <td className="px-2.5 py-2 text-left font-semibold text-gray-800 dark:text-slate-100 text-[0.8125rem]">
                       {r.region_name || `Region #${r.region_number}`}
                     </td>
                     <td className={numCls}>
-                      <div className="font-bold tabular-nums text-gray-900 dark:text-white text-[14px]">
+                      <div className="font-bold tabular-nums text-gray-900 dark:text-white text-[0.875rem]">
                         {r.stats.total.total.toLocaleString("uz-UZ")}
                       </div>
                       <GenderInline g={r.stats.total} />
                     </td>
                     <td className={numCls}>
-                      <div className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300 text-[14px]">
+                      <div className="font-bold tabular-nums text-emerald-700 dark:text-emerald-300 text-[0.875rem]">
                         {r.stats.attended.total.toLocaleString("uz-UZ")}
                       </div>
                       <GenderInline g={r.stats.attended} />
                     </td>
                     <td className={numCls}>
-                      <div className="font-bold tabular-nums text-amber-700 dark:text-amber-300 text-[14px]">
+                      <div className="font-bold tabular-nums text-amber-700 dark:text-amber-300 text-[0.875rem]">
                         {r.stats.not_attended.total.toLocaleString("uz-UZ")}
                       </div>
                       <GenderInline g={r.stats.not_attended} />
                     </td>
                     <td className={numCls}>
-                      <div className="font-bold tabular-nums text-red-700 dark:text-red-300 text-[14px]">
+                      <div className="font-bold tabular-nums text-red-700 dark:text-red-300 text-[0.875rem]">
                         {r.stats.cheating.total.toLocaleString("uz-UZ")}
                       </div>
-                      <div className="text-[10.5px] text-gray-500 dark:text-slate-400 mt-0.5">
+                      <div className="text-[0.65625rem] text-gray-500 dark:text-slate-400 mt-0.5">
                         kirish {r.stats.cheating.at_entry} · test{" "}
                         {r.stats.cheating.during_test}
                       </div>
@@ -2528,7 +2528,7 @@ function AllRegionsModal({
                           />
                         </div>
                         <span
-                          className={`text-[12.5px] font-bold tabular-nums w-12 text-right ${toneText(p)}`}
+                          className={`text-[0.78125rem] font-bold tabular-nums w-12 text-right ${toneText(p)}`}
                         >
                           {p}%
                         </span>
@@ -2541,37 +2541,37 @@ function AllRegionsModal({
             <tfoot className="sticky bottom-0 z-10 bg-primary-50/90 dark:bg-primary-900/30 backdrop-blur-sm border-t-2 border-primary-200/70 dark:border-primary-700/50">
               <tr className="font-bold text-primary-800 dark:text-primary-200">
                 <td className="px-2.5 py-3 text-center" colSpan={2}>
-                  <span className="text-[13px]">Jami:</span>
+                  <span className="text-[0.8125rem]">Jami:</span>
                 </td>
                 <td className={numCls}>
-                  <div className="font-bold tabular-nums text-[14px]">
+                  <div className="font-bold tabular-nums text-[0.875rem]">
                     {summary.total.total.toLocaleString("uz-UZ")}
                   </div>
                   <GenderInline g={summary.total} />
                 </td>
                 <td className={numCls}>
-                  <div className="font-bold tabular-nums text-[14px]">
+                  <div className="font-bold tabular-nums text-[0.875rem]">
                     {summary.attended.total.toLocaleString("uz-UZ")}
                   </div>
                   <GenderInline g={summary.attended} />
                 </td>
                 <td className={numCls}>
-                  <div className="font-bold tabular-nums text-[14px]">
+                  <div className="font-bold tabular-nums text-[0.875rem]">
                     {summary.not_attended.total.toLocaleString("uz-UZ")}
                   </div>
                   <GenderInline g={summary.not_attended} />
                 </td>
                 <td className={numCls}>
-                  <div className="font-bold tabular-nums text-[14px]">
+                  <div className="font-bold tabular-nums text-[0.875rem]">
                     {summary.cheating.total.toLocaleString("uz-UZ")}
                   </div>
-                  <div className="text-[10.5px] text-primary-700/80 dark:text-primary-300/80 mt-0.5">
+                  <div className="text-[0.65625rem] text-primary-700/80 dark:text-primary-300/80 mt-0.5">
                     kirish {summary.cheating.at_entry} · test{" "}
                     {summary.cheating.during_test}
                   </div>
                 </td>
                 <td className="px-2.5 py-3 text-right">
-                  <span className="text-[13.5px] font-bold tabular-nums">
+                  <span className="text-[0.84375rem] font-bold tabular-nums">
                     {totalPct}%
                   </span>
                 </td>
@@ -2614,7 +2614,7 @@ function ZoneCard({
   // Tier 3 o'lchamlari — compact bo'lsa hudud guruhidan kichikroq.
   const pad = compact ? "p-2.5" : "p-3 sm:p-3.5";
   const badge = compact ? "w-7 h-7" : "w-9 h-9";
-  const badgeText = compact ? "text-[11px]" : "text-[13px]";
+  const badgeText = compact ? "text-[0.6875rem]" : "text-[0.8125rem]";
   const pctText = compact ? "text-sm" : "text-base";
   const miniSize: MiniSize = compact ? "sm" : "md";
 
@@ -2662,12 +2662,12 @@ function ZoneCard({
           </div>
           <div className="min-w-0">
             <p
-              className="text-[13px] sm:text-sm font-semibold text-gray-900 dark:text-white truncate leading-tight"
+              className="text-[0.8125rem] sm:text-sm font-semibold text-gray-900 dark:text-white truncate leading-tight"
               title={item.zone_name || `Bino #${item.zone_number}`}
             >
               {item.zone_name || `Bino #${item.zone_number}`}
             </p>
-            <p className="text-[10px] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
+            <p className="text-[0.625rem] text-gray-500 dark:text-slate-400 leading-none mt-0.5">
               Bino №{item.zone_number}
             </p>
           </div>
@@ -2679,7 +2679,7 @@ function ZoneCard({
           >
             {attendancePercent}%
           </span>
-          <span className="text-[10px] font-medium text-gray-600 dark:text-slate-300 leading-none mt-0.5">
+          <span className="text-[0.625rem] font-medium text-gray-600 dark:text-slate-300 leading-none mt-0.5">
             davomat
           </span>
         </div>
@@ -2852,7 +2852,7 @@ function GroupChip({
   return (
     <span
       title={title}
-      className="relative inline-flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md text-[11.5px] font-bold tabular-nums leading-none bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800/50"
+      className="relative inline-flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md text-[0.71875rem] font-bold tabular-nums leading-none bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-900/30 dark:text-emerald-300 dark:ring-emerald-800/50"
     >
       {group.gr_n}
       {group.cheating > 0 && (
@@ -2909,17 +2909,17 @@ function ZoneFullGroupsPanel({
     );
   } else if (ctx.error) {
     body = (
-      <p className="text-[11px] text-red-600 dark:text-red-400">{ctx.error}</p>
+      <p className="text-[0.6875rem] text-red-600 dark:text-red-400">{ctx.error}</p>
     );
   } else if (totalGroups === 0) {
     body = (
-      <p className="text-[11px] text-gray-400 dark:text-slate-500">
+      <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
         Guruh ma'lumoti yo'q
       </p>
     );
   } else if (full.length === 0) {
     body = (
-      <p className="text-[11px] text-gray-400 dark:text-slate-500">
+      <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
         Hozircha to'liq kelgan guruh yo'q
       </p>
     );
@@ -2928,7 +2928,7 @@ function ZoneFullGroupsPanel({
       <div className="space-y-1.5">
         {bySmena.map(([smenaId, list]) => (
           <div key={smenaId}>
-            <p className="flex items-center justify-between gap-2 text-[10.5px] font-semibold text-gray-500 dark:text-slate-400">
+            <p className="flex items-center justify-between gap-2 text-[0.65625rem] font-semibold text-gray-500 dark:text-slate-400">
               <span className="truncate">
                 {ctx.smenaLabel.get(smenaId) ?? `Smena #${smenaId}`}
               </span>
@@ -2958,7 +2958,7 @@ function ZoneFullGroupsPanel({
           <GroupChip key={g.gr_n} group={g} />
         ))}
         {hidden > 0 && (
-          <span className="inline-flex items-center h-6 px-1.5 rounded-md text-[11px] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30">
+          <span className="inline-flex items-center h-6 px-1.5 rounded-md text-[0.6875rem] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30">
             +{hidden}
           </span>
         )}
@@ -2969,11 +2969,11 @@ function ZoneFullGroupsPanel({
   return (
     <div className="mt-2.5 pt-2.5 border-t border-dashed border-gray-200 dark:border-slate-700/70">
       <div className="flex items-center justify-between gap-2 mb-1.5">
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+        <span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold text-emerald-700 dark:text-emerald-300">
           <BadgeCheckIcon className="w-3.5 h-3.5" />
           100% kelgan guruhlar
         </span>
-        <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-slate-400">
+        <span className="inline-flex items-center gap-1 text-[0.6875rem] text-gray-500 dark:text-slate-400">
           {!ctx.loading && totalGroups > 0 && (
             <span className="tabular-nums font-semibold">
               <span className="text-emerald-700 dark:text-emerald-300">
@@ -3072,7 +3072,7 @@ const SUMMARY_SIZE: Record<
     pad: "p-4 sm:p-5",
     iconBox: "w-11 h-11 rounded-2xl",
     title: "text-base sm:text-lg",
-    subtitle: "text-[11.5px]",
+    subtitle: "text-[0.71875rem]",
     pct: "text-4xl sm:text-5xl",
     bar: "h-2.5",
     grid: "gap-2 sm:gap-2.5 mt-3.5",
@@ -3082,8 +3082,8 @@ const SUMMARY_SIZE: Record<
   md: {
     pad: "p-3 sm:p-3.5",
     iconBox: "w-7 h-7 rounded-lg",
-    title: "text-[13px]",
-    subtitle: "text-[10.5px]",
+    title: "text-[0.8125rem]",
+    subtitle: "text-[0.65625rem]",
     pct: "text-lg",
     bar: "h-1.5",
     grid: "gap-1.5 mt-2.5",
@@ -3234,7 +3234,7 @@ function ZoneGroupSection({
 
       {/* Guruhdagi binolar (tier 3 — eng kichik) */}
       {zones.length === 0 ? (
-        <p className="px-1 py-2 text-center text-[12px] text-gray-400 dark:text-slate-500">
+        <p className="px-1 py-2 text-center text-[0.75rem] text-gray-400 dark:text-slate-500">
           Bu guruhda bino yo'q
         </p>
       ) : (

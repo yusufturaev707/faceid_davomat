@@ -242,8 +242,8 @@ export default function StudentLogsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <div>
+      <div className="page-header">
+        <div className="min-w-0">
           <h2 className="section-title">Talabgorlar kirish loglari</h2>
           <p className="section-subtitle">
             Talabgorlarning kirish va tekshiruv loglari
@@ -266,8 +266,8 @@ export default function StudentLogsPage() {
       {/* Search + Filters */}
       <div className="glass-card p-4 mb-4">
         <div className="flex flex-wrap gap-3 items-end">
-          <div className="flex-1 min-w-[220px]">
-            <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+          <div className="flex-1 min-w-[13.75rem]">
+            <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
               Qidirish
             </label>
             <div className="relative">
@@ -318,7 +318,7 @@ export default function StudentLogsPage() {
             </svg>
             Filterlar
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-primary-500 text-white rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-[0.625rem] font-bold bg-primary-500 text-white rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -333,7 +333,7 @@ export default function StudentLogsPage() {
           )}
           <div className="flex items-center gap-3 ml-auto self-center">
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-semibold">
+              <span className="text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 font-semibold">
                 Sahifada
               </span>
               <Md3Select
@@ -427,7 +427,7 @@ export default function StudentLogsPage() {
                 }))}
               />
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Guruh
                 </label>
                 <input
@@ -442,7 +442,7 @@ export default function StudentLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Test sana (dan)
                 </label>
                 <input
@@ -456,7 +456,7 @@ export default function StudentLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Test sana (gacha)
                 </label>
                 <input
@@ -494,7 +494,7 @@ export default function StudentLogsPage() {
                 ]}
               />
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Birinchi kirish (dan)
                 </label>
                 <input
@@ -508,7 +508,7 @@ export default function StudentLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Birinchi kirish (gacha)
                 </label>
                 <input
@@ -522,7 +522,7 @@ export default function StudentLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Oxirgi kirish (dan)
                 </label>
                 <input
@@ -536,7 +536,7 @@ export default function StudentLogsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+                <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
                   Oxirgi kirish (gacha)
                 </label>
                 <input
@@ -595,7 +595,7 @@ export default function StudentLogsPage() {
                         {log.student_full_name || `#${log.student_id}`}
                       </div>
                       {log.imei && (
-                        <div className="text-[11px] text-gray-400 dark:text-slate-500 font-mono">
+                        <div className="text-[0.6875rem] text-gray-400 dark:text-slate-500 font-mono">
                           {log.imei}
                         </div>
                       )}
@@ -605,7 +605,7 @@ export default function StudentLogsPage() {
                         {log.test_name || "—"}
                       </div>
                       {log.test_session_id && (
-                        <div className="text-[11px] text-gray-400 dark:text-slate-500">
+                        <div className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
                           #S{log.test_session_id}
                         </div>
                       )}
@@ -614,7 +614,7 @@ export default function StudentLogsPage() {
                       <div className="text-gray-700 dark:text-slate-300 text-xs">
                         {log.zone_name || "—"}
                       </div>
-                      <div className="text-[11px] text-gray-400 dark:text-slate-500">
+                      <div className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
                         {log.region_name || ""}
                         {log.smena_name ? ` · ${log.smena_name}` : ""}
                       </div>
@@ -641,7 +641,7 @@ export default function StudentLogsPage() {
                         {log.is_cheating && (
                           <span
                             title="Chetlatilgan"
-                            className="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                            className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded-md bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                           >
                             CH
                           </span>
@@ -649,7 +649,7 @@ export default function StudentLogsPage() {
                         {log.is_blacklist && (
                           <span
                             title="Blacklist"
-                            className="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-slate-800 text-white dark:bg-black"
+                            className="px-1.5 py-0.5 text-[0.625rem] font-semibold rounded-md bg-slate-800 text-white dark:bg-black"
                           >
                             BL
                           </span>
@@ -999,7 +999,7 @@ function CreatedRangeFilter({
           <button
             type="button"
             onClick={() => onChange("", "")}
-            className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
+            className="ml-auto inline-flex items-center gap-1 text-[0.6875rem] font-medium text-gray-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 transition-colors"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -1036,7 +1036,7 @@ function CreatedRangeFilter({
       {/* dan / gacha pickerlari */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+          <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
             Boshlanish (dan)
           </label>
           <input
@@ -1048,7 +1048,7 @@ function CreatedRangeFilter({
           />
         </div>
         <div>
-          <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+          <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
             Tugash (gacha)
           </label>
           <input
@@ -1079,7 +1079,7 @@ function FilterSelect({
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+      <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
         {label}
       </label>
       <Md3Select
@@ -1103,7 +1103,7 @@ function TH({
 }) {
   return (
     <th
-      className={`px-3 py-3 font-semibold text-[11px] uppercase tracking-wider text-gray-400 dark:text-slate-500 whitespace-nowrap ${
+      className={`px-3 3xl:px-4 py-3 font-semibold text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap ${
         align === "center" ? "text-center" : "text-left"
       }`}
     >
@@ -1123,7 +1123,7 @@ function TD({
 }) {
   return (
     <td
-      className={`px-3 py-2.5 ${
+      className={`px-3 3xl:px-4 py-2.5 ${
         align === "center" ? "text-center" : "text-left"
       } ${className}`}
     >
@@ -1143,7 +1143,7 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-3 py-2 border-b border-gray-100 dark:border-slate-700/50">
-      <span className="text-gray-500 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold">
+      <span className="text-gray-500 dark:text-slate-400 text-[0.6875rem] uppercase tracking-wider font-semibold">
         {label}
       </span>
       <span
@@ -1180,7 +1180,7 @@ function CaptureCard({
           <div className="text-sm font-semibold text-gray-800 dark:text-slate-200">
             {title}
           </div>
-          <div className="text-[11px] text-gray-500 dark:text-slate-400">
+          <div className="text-[0.6875rem] text-gray-500 dark:text-slate-400">
             {subtitle}
           </div>
         </div>

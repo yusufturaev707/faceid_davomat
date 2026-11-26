@@ -52,7 +52,7 @@ function MetricCard({ label, value, sub, icon, tint, accent }: MetricCardProps) 
       <span className={`absolute left-0 top-0 h-full w-1 ${accent}`} />
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12.5px] font-medium text-gray-500 dark:text-slate-400 truncate">
+          <p className="text-[0.78125rem] font-medium text-gray-500 dark:text-slate-400 truncate">
             {label}
           </p>
           <p className="mt-2 text-3xl font-bold text-gray-900 dark:text-white tabular-nums">

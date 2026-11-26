@@ -32,7 +32,12 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-slate-900 px-4 py-10 relative">
+    <div className="min-h-dvh flex items-center justify-center bg-surface-bg px-4 py-10 relative overflow-hidden isolate">
+      {/* MD3 expressive fon — mavzu rangidagi yumshoq, xira dog'lar (bezak, o'qilishga tegmaydi) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute -top-[20vmax] -left-[12vmax] w-[45vmax] h-[45vmax] rounded-full bg-primary-300/30 dark:bg-primary-700/20 blur-3xl" />
+        <div className="absolute -bottom-[22vmax] -right-[14vmax] w-[50vmax] h-[50vmax] rounded-full bg-primary-200/40 dark:bg-primary-900/30 blur-3xl" />
+      </div>
       <div className="w-full max-w-sm animate-fade-in">
         {/* Brand lockup: logo + agentlik nomi */}
         <div className="text-center mb-7">
@@ -42,7 +47,7 @@ export default function LoginPage() {
             className="h-16 w-auto object-contain select-none mx-auto mb-4"
             draggable={false}
           />
-          <p className="text-[13.5px] font-semibold text-gray-700 dark:text-slate-200 tracking-wide leading-snug max-w-[16rem] mx-auto">
+          <p className="text-[0.84375rem] font-semibold text-gray-700 dark:text-slate-200 tracking-wide leading-snug max-w-[16rem] mx-auto">
             Bilim va malakalarni baholash agentligi
           </p>
 
@@ -60,12 +65,12 @@ export default function LoginPage() {
         {/* Form Card — Material 3 elevated surface */}
         <form
           onSubmit={handleSubmit}
-          className="glass-card rounded-3xl p-6 sm:p-8 shadow-lg space-y-5"
+          className="glass-card !rounded-md-xl p-6 sm:p-8 !shadow-md-3 space-y-5"
         >
           <div>
             <label
               htmlFor="login-username"
-              className="block text-[13px] font-semibold text-gray-700 dark:text-slate-300 mb-1.5"
+              className="block text-[0.8125rem] font-semibold text-gray-700 dark:text-slate-300 mb-1.5"
             >
               Login
             </label>
@@ -92,7 +97,7 @@ export default function LoginPage() {
           <div>
             <label
               htmlFor="login-password"
-              className="block text-[13px] font-semibold text-gray-700 dark:text-slate-300 mb-1.5"
+              className="block text-[0.8125rem] font-semibold text-gray-700 dark:text-slate-300 mb-1.5"
             >
               Parol
             </label>
@@ -124,7 +129,7 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-400 px-4 py-3 rounded-2xl text-[13px] animate-fade-in">
+            <div className="flex items-center gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-400 px-4 py-3 rounded-2xl text-[0.8125rem] animate-fade-in">
               <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -135,7 +140,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary w-full !h-12 !rounded-2xl text-[15px] font-semibold mt-1"
+            className="btn-primary w-full !h-12 !rounded-2xl text-[0.9375rem] font-semibold mt-1"
           >
             {submitting ? (
               <span className="flex items-center justify-center gap-2">
@@ -148,7 +153,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-[11px] text-gray-400 dark:text-slate-600 mt-6">
+        <p className="text-center text-[0.6875rem] text-gray-400 dark:text-slate-600 mt-6">
           FaceID Verification System v2.0
         </p>
       </div>

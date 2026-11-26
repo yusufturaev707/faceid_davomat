@@ -96,7 +96,7 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
                 >
                   Jins bo'yicha hisobot
                 </h3>
-                <p className="text-[12px] text-gray-500 dark:text-slate-400 mt-1 truncate">
+                <p className="text-[0.75rem] text-gray-500 dark:text-slate-400 mt-1 truncate">
                   {report?.test_name ?? "Test"} ·{" "}
                   {fmtDate(String(params.e_date_from))} — {fmtDate(String(params.e_date_to))}
                 </p>
@@ -126,7 +126,7 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
             </div>
           )}
           {extraFilterCount > 0 && (
-            <p className="mt-3 text-[11.5px] text-gray-500 dark:text-slate-400">
+            <p className="mt-3 text-[0.71875rem] text-gray-500 dark:text-slate-400">
               Ro'yxatdagi qo'shimcha filtrlar ({extraFilterCount} ta) ham hisobga olingan.
             </p>
           )}
@@ -157,7 +157,7 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
                 <tr>
                   <th
                     rowSpan={2}
-                    className="sticky left-0 z-30 bg-gray-50 dark:bg-slate-800 px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 border-b border-r border-gray-200 dark:border-slate-700 min-w-[140px] sm:min-w-[190px]"
+                    className="sticky left-0 z-30 bg-gray-50 dark:bg-slate-800 px-4 py-2.5 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400 border-b border-r border-gray-200 dark:border-slate-700 min-w-[8.75rem] sm:min-w-[11.875rem]"
                   >
                     Viloyat
                   </th>
@@ -165,14 +165,14 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
                     <th
                       key={`${c.day}-${c.smena_number}`}
                       colSpan={2}
-                      className="bg-gray-50 dark:bg-slate-800 px-3 pt-2.5 pb-1 text-center text-[12px] font-semibold text-gray-800 dark:text-slate-200 whitespace-nowrap border-l border-gray-200 dark:border-slate-700"
+                      className="bg-gray-50 dark:bg-slate-800 px-3 pt-2.5 pb-1 text-center text-[0.75rem] font-semibold text-gray-800 dark:text-slate-200 whitespace-nowrap border-l border-gray-200 dark:border-slate-700"
                     >
                       {c.label}
                     </th>
                   ))}
                   <th
                     colSpan={3}
-                    className="bg-primary-50 dark:bg-primary-900/30 px-3 pt-2.5 pb-1 text-center text-[12px] font-semibold text-primary-800 dark:text-primary-200 border-l border-gray-200 dark:border-slate-700"
+                    className="bg-primary-50 dark:bg-primary-900/30 px-3 pt-2.5 pb-1 text-center text-[0.75rem] font-semibold text-primary-800 dark:text-primary-200 border-l border-gray-200 dark:border-slate-700"
                   >
                     Jami
                   </th>
@@ -187,11 +187,11 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
               <tbody>
                 {report.rows.map((r) => (
                   <tr key={r.region_id} className="group">
-                    <td className="sticky left-0 z-10 bg-surface dark:bg-slate-800 group-hover:bg-gray-50 dark:group-hover:bg-slate-700/60 px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200 border-b border-r border-gray-100 dark:border-slate-700/60 max-w-[160px] sm:max-w-none sm:whitespace-nowrap">
+                    <td className="sticky left-0 z-10 bg-surface dark:bg-slate-800 group-hover:bg-gray-50 dark:group-hover:bg-slate-700/60 px-4 py-2.5 font-medium text-gray-800 dark:text-slate-200 border-b border-r border-gray-100 dark:border-slate-700/60 max-w-[10rem] sm:max-w-none sm:whitespace-nowrap">
                       {r.region_name}
                       {r.unknown > 0 && (
                         <span
-                          className="block sm:inline sm:ml-2 text-[10.5px] font-normal text-amber-700 dark:text-amber-400"
+                          className="block sm:inline sm:ml-2 text-[0.65625rem] font-normal text-amber-700 dark:text-amber-400"
                           title="Jinsi aniqlanmagan talabgorlar — ustunlarga kirmagan"
                         >
                           +{fmt(r.unknown)} aniqlanmagan
@@ -223,10 +223,10 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
         {/* Footer */}
         <div className="px-5 sm:px-6 py-3.5 border-t border-gray-100 dark:border-slate-700/60 flex flex-wrap items-center gap-3">
           {error && report && (
-            <p className="text-[12.5px] text-red-600 dark:text-red-400 mr-auto">{error}</p>
+            <p className="text-[0.78125rem] text-red-600 dark:text-red-400 mr-auto">{error}</p>
           )}
           {report && report.unknown > 0 && !error && (
-            <p className="text-[12px] text-amber-700 dark:text-amber-400 mr-auto">
+            <p className="text-[0.75rem] text-amber-700 dark:text-amber-400 mr-auto">
               {fmt(report.unknown)} ta talabgorning jinsi aniqlanmadi (pasport ma'lumoti va JShShIR yo'q)
               — ular ustunlarga kirmagan.
             </p>
@@ -239,7 +239,7 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
               <button
                 onClick={handleExport}
                 disabled={!hasData || exporting}
-                className="btn-primary !h-10 !min-h-[40px]"
+                className="btn-primary !h-10 !min-h-[2.5rem]"
               >
                 {exporting ? (
                   <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
@@ -264,18 +264,18 @@ export default function GenderReportModal({ params, extraFilterCount, onClose }:
 function SummaryTile({ label, value, share }: { label: string; value: number; share: string }) {
   return (
     <div className="surface-tonal px-3.5 py-2.5">
-      <p className="text-[11px] font-medium text-gray-500 dark:text-slate-400">{label}</p>
+      <p className="text-[0.6875rem] font-medium text-gray-500 dark:text-slate-400">{label}</p>
       <p className="text-lg sm:text-xl font-bold tabular-nums text-gray-900 dark:text-white leading-tight mt-0.5">
         {fmt(value)}
       </p>
-      <p className="text-[11px] tabular-nums text-gray-500 dark:text-slate-400 truncate">{share}</p>
+      <p className="text-[0.6875rem] tabular-nums text-gray-500 dark:text-slate-400 truncate">{share}</p>
     </div>
   );
 }
 
 function SubHeads({ tone, withTotal }: { tone?: "primary"; withTotal?: boolean }) {
   const base =
-    "px-3 pb-2 pt-1 text-right text-[10.5px] font-semibold uppercase tracking-wider border-b border-gray-200 dark:border-slate-700 whitespace-nowrap";
+    "px-3 pb-2 pt-1 text-right text-[0.65625rem] font-semibold uppercase tracking-wider border-b border-gray-200 dark:border-slate-700 whitespace-nowrap";
   const bg =
     tone === "primary"
       ? "bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300"

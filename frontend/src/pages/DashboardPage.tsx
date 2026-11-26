@@ -98,13 +98,13 @@ function BarChart({ data, maxCount, total, barColor = "bg-primary-400 group-hove
       </div>
 
       <div className="flex">
-        <div className="flex flex-col justify-between pr-3" style={{ height: 200 }}>
+        <div className="flex flex-col justify-between pr-3" style={{ height: "12.5rem" }}>
           {[...gridLines].reverse().map((val) => (
-            <span key={val} className="text-[10px] text-gray-400 dark:text-slate-500 leading-none text-right min-w-[24px]">{val}</span>
+            <span key={val} className="text-[0.625rem] text-gray-400 dark:text-slate-500 leading-none text-right min-w-[1.5rem]">{val}</span>
           ))}
         </div>
 
-        <div className="flex-1 relative" style={{ height: 200 }}>
+        <div className="flex-1 relative" style={{ height: "12.5rem" }}>
           {gridLines.map((val) => (
             <div key={val} className="absolute left-0 right-0 border-t border-gray-100 dark:border-slate-700/50" style={{ bottom: `${(val / gridMax) * 100}%` }} />
           ))}
@@ -129,10 +129,10 @@ function BarChart({ data, maxCount, total, barColor = "bg-primary-400 group-hove
         </div>
       </div>
 
-      <div className="flex ml-[36px] mt-2">
+      <div className="flex ml-[2.25rem] mt-2">
         {data.map((item, i) => (
           <div key={item.date} className="flex-1 text-center">
-            {i % labelInterval === 0 ? <span className="text-[10px] text-gray-400 dark:text-slate-500">{formatShortDate(item.date)}</span> : null}
+            {i % labelInterval === 0 ? <span className="text-[0.625rem] text-gray-400 dark:text-slate-500">{formatShortDate(item.date)}</span> : null}
           </div>
         ))}
       </div>

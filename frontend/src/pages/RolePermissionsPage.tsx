@@ -466,7 +466,7 @@ export default function RolePermissionsPage() {
                         <h3 className="text-sm font-bold text-gray-800 dark:text-slate-200">{group}</h3>
                         <div className="flex items-center gap-2 mt-0.5">
                           {/* Progress bar */}
-                          <div className="flex-1 max-w-[120px] h-1.5 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                          <div className="flex-1 max-w-[7.5rem] h-1.5 bg-gray-100 dark:bg-slate-700 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full bg-gradient-to-r ${groupColors[colorIdx]} transition-all duration-300`}
                               style={{ width: `${(checkedCount / perms.length) * 100}%` }}
@@ -524,7 +524,7 @@ export default function RolePermissionsPage() {
                               <div className={`text-sm font-medium transition-colors ${isChecked ? groupTextColors[colorIdx] : "text-gray-700 dark:text-slate-300"}`}>
                                 {perm.name}
                               </div>
-                              <div className="text-[11px] text-gray-400 dark:text-slate-500 font-mono truncate mt-0.5">
+                              <div className="text-[0.6875rem] text-gray-400 dark:text-slate-500 font-mono truncate mt-0.5">
                                 {perm.codename}
                               </div>
                             </div>

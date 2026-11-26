@@ -2,8 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================================
+ * FaceID Admin — Material Design 3 dizayn tizimi
+ *
+ * 1) Mavzu rangi (data-theme): primary palitra + MD3 "tinted neutral" — gray (neutral)
+ *    va slate (neutral-variant) shu rang tusiga bo'yaladi. Qiymatlar OKLCH'da hisoblangan,
+ *    yorug'lik darajasi Tailwind bilan bir xil (kontrast o'zgarmaydi).
+ * 2) Rejim (.dark): MD3 sirt rollari (surface / surface-container-*) qayta xaritalanadi.
+ * 3) Suyuq o'lcham: html font-size ekran kengligi VA balandligiga qarab o'sadi, Tailwind
+ *    rem'da bo'lgani uchun butun interfeys (matn, bo'shliq, ikonka, panel) proporsional
+ *    kattalashadi. data-ui-scale — foydalanuvchi koeffitsienti (Sozlamalar → Ko'rinish).
+ * ========================================================================== */
+
 @layer base {
-  /* === BLUE THEME === */
+  /* === BLUE (standart) === */
   :root,
   [data-theme="blue"] {
     --color-primary-50: 239 246 255;
@@ -16,15 +28,42 @@
     --color-primary-700: 29 78 216;
     --color-primary-800: 30 64 175;
     --color-primary-900: 30 58 138;
-    --color-surface: 255 255 255;
-    --color-surface-secondary: 249 250 251;
-    --color-bg: 248 250 252;
-    --color-text: 15 23 42;
-    --color-text-secondary: 100 116 139;
-    --color-border: 226 232 240;
+    --color-primary-950: 23 37 84;
+
+    --gray-50: 249 250 252;
+    --gray-100: 242 244 248;
+    --gray-200: 228 231 237;
+    --gray-300: 209 213 220;
+    --gray-400: 155 161 171;
+    --gray-500: 108 114 126;
+    --gray-600: 78 84 97;
+    --gray-700: 58 65 77;
+    --gray-800: 35 40 50;
+    --gray-900: 20 24 33;
+    --gray-950: 5 7 13;
+    --slate-50: 248 250 253;
+    --slate-100: 242 244 249;
+    --slate-200: 228 232 238;
+    --slate-300: 206 212 223;
+    --slate-400: 152 160 174;
+    --slate-500: 107 115 129;
+    --slate-600: 78 84 97;
+    --slate-700: 59 64 75;
+    --slate-800: 36 41 50;
+    --slate-900: 20 24 31;
+    --slate-950: 8 11 17;
+
+    --t-bg: 244 247 253;
+    --t-sc-low: 243 246 251;
+    --t-sc: 238 241 247;
+    --t-sc-high: 233 237 243;
+    --t-sc-highest: 228 232 239;
+    --t-dark-sc-lowest: 12 14 19;
+    --t-dark-sc-low: 27 31 40;
+    --t-dark-sc-high: 46 51 61;
   }
 
-  /* === EMERALD THEME === */
+  /* === EMERALD === */
   [data-theme="emerald"] {
     --color-primary-50: 236 253 245;
     --color-primary-100: 209 250 229;
@@ -36,9 +75,42 @@
     --color-primary-700: 4 120 87;
     --color-primary-800: 6 95 70;
     --color-primary-900: 6 78 59;
+    --color-primary-950: 2 44 34;
+
+    --gray-50: 248 251 249;
+    --gray-100: 241 245 243;
+    --gray-200: 227 233 230;
+    --gray-300: 207 215 211;
+    --gray-400: 152 164 158;
+    --gray-500: 104 118 110;
+    --gray-600: 73 88 81;
+    --gray-700: 54 68 61;
+    --gray-800: 31 44 38;
+    --gray-900: 17 27 22;
+    --gray-950: 3 9 6;
+    --slate-50: 247 251 249;
+    --slate-100: 241 246 243;
+    --slate-200: 226 234 230;
+    --slate-300: 203 215 209;
+    --slate-400: 148 164 156;
+    --slate-500: 103 119 111;
+    --slate-600: 73 88 81;
+    --slate-700: 55 68 61;
+    --slate-800: 33 44 38;
+    --slate-900: 17 26 22;
+    --slate-950: 6 13 9;
+
+    --t-bg: 243 249 245;
+    --t-sc-low: 242 247 244;
+    --t-sc: 236 243 239;
+    --t-sc-high: 231 239 234;
+    --t-sc-highest: 226 234 230;
+    --t-dark-sc-lowest: 10 16 13;
+    --t-dark-sc-low: 24 34 29;
+    --t-dark-sc-high: 42 54 48;
   }
 
-  /* === VIOLET THEME === */
+  /* === VIOLET === */
   [data-theme="violet"] {
     --color-primary-50: 245 243 255;
     --color-primary-100: 237 233 254;
@@ -50,68 +122,180 @@
     --color-primary-700: 109 40 217;
     --color-primary-800: 91 33 182;
     --color-primary-900: 76 29 149;
+    --color-primary-950: 46 16 101;
+
+    --gray-50: 250 250 252;
+    --gray-100: 244 243 247;
+    --gray-200: 231 230 236;
+    --gray-300: 213 212 220;
+    --gray-400: 161 159 170;
+    --gray-500: 114 112 125;
+    --gray-600: 84 82 96;
+    --gray-700: 65 63 75;
+    --gray-800: 41 39 50;
+    --gray-900: 24 23 32;
+    --gray-950: 7 6 13;
+    --slate-50: 250 249 252;
+    --slate-100: 244 244 248;
+    --slate-200: 231 230 238;
+    --slate-300: 212 210 222;
+    --slate-400: 160 157 173;
+    --slate-500: 115 112 128;
+    --slate-600: 84 82 96;
+    --slate-700: 64 62 74;
+    --slate-800: 41 39 49;
+    --slate-900: 24 23 31;
+    --slate-950: 11 10 17;
+
+    --t-bg: 247 246 252;
+    --t-sc-low: 246 245 250;
+    --t-sc: 241 240 247;
+    --t-sc-high: 236 235 243;
+    --t-sc-highest: 232 231 239;
+    --t-dark-sc-lowest: 14 13 19;
+    --t-dark-sc-low: 31 30 39;
+    --t-dark-sc-high: 51 49 60;
   }
 
-  /* === DARK MODE === */
+  /* === MD3 ROLLARI — yorug' rejim === */
+  :root {
+    color-scheme: light;
+    --color-bg: var(--t-bg);
+    --color-surface: 255 255 255;
+    --color-surface-secondary: var(--gray-50);
+    --md-sc-lowest: 255 255 255;
+    --md-sc-low: var(--t-sc-low);
+    --md-sc: var(--t-sc);
+    --md-sc-high: var(--t-sc-high);
+    --md-sc-highest: var(--t-sc-highest);
+    --md-on-surface: var(--gray-900);
+    --md-on-surface-variant: var(--gray-600);
+    --md-outline: var(--gray-400);
+    --md-outline-variant: var(--gray-200);
+    --md-primary-container: var(--color-primary-100);
+    --md-on-primary-container: var(--color-primary-900);
+    /* Legacy (eski klasslar uchun) */
+    --color-text: var(--gray-900);
+    --color-text-secondary: var(--gray-500);
+    --color-border: var(--gray-200);
+  }
+
+  /* === MD3 ROLLARI — qorong'u rejim (tonal elevation) === */
   .dark {
-    --color-surface: 30 41 59;
-    --color-surface-secondary: 15 23 42;
-    --color-bg: 15 23 42;
-    --color-text: 241 245 249;
-    --color-text-secondary: 148 163 184;
-    --color-border: 51 65 85;
+    color-scheme: dark;
+    --color-bg: var(--slate-900);
+    --color-surface: var(--slate-800);
+    --color-surface-secondary: var(--slate-900);
+    --md-sc-lowest: var(--t-dark-sc-lowest);
+    --md-sc-low: var(--t-dark-sc-low);
+    --md-sc: var(--slate-800);
+    --md-sc-high: var(--t-dark-sc-high);
+    --md-sc-highest: var(--slate-700);
+    --md-on-surface: var(--slate-100);
+    --md-on-surface-variant: var(--slate-400);
+    --md-outline: var(--slate-500);
+    --md-outline-variant: var(--slate-700);
+    --md-primary-container: var(--color-primary-900);
+    --md-on-primary-container: var(--color-primary-100);
+    --color-text: var(--slate-100);
+    --color-text-secondary: var(--slate-400);
+    --color-border: var(--slate-700);
   }
 
+  /* === SUYUQ O'LCHAM (fluid root scale) ===
+   *  < 1024px (telefon/planshet) — brauzer standarti (odatda 16px).
+   *  ≥ 1024px — 10px + min(0.3125vw, 0.63vh), [15px .. 40px] oralig'ida:
+   *    1366×768 → 15px · 1920×1080 → 16px · 2560×1440 → 18px · 3840×2160 → 22px · 7680×4320 → 34px
+   *  Balandlik ham hisobga olinadi (vh): ultra-wide (3440×1440) monitorda matn
+   *  haddan tashqari kattalashmaydi. Brauzer/OS masshtabi (DPI) bunga qo'shimcha ishlaydi:
+   *  4K @150% → 2560 CSS px → 18px × 1.5. rem → foydalanuvchining brauzer shrift
+   *  sozlamasi ham hurmat qilinadi. */
   html {
+    --ui-scale: 1;
+    font-size: calc(var(--ui-scale) * 100%);
     -webkit-text-size-adjust: 100%;
     -moz-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+  @media (min-width: 1024px) {
+    html {
+      font-size: calc(
+        var(--ui-scale) * clamp(0.9375rem, calc(0.625rem + min(0.3125vw, 0.63vh)), 2.5rem)
+      );
+    }
+  }
+  html[data-ui-scale="compact"] {
+    --ui-scale: 0.9;
+  }
+  html[data-ui-scale="large"] {
+    --ui-scale: 1.1;
+  }
+  html[data-ui-scale="xlarge"] {
+    --ui-scale: 1.22;
   }
 
   body {
     background-color: rgb(var(--color-bg));
-    color: rgb(var(--color-text));
+    color: rgb(var(--md-on-surface));
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 
-  /* Focus rings — Material 3 style */
+  ::selection {
+    background-color: rgb(var(--color-primary-500) / 0.22);
+  }
+
+  /* Focus ring — MD3: 2px primary, elementning o'z shakli saqlanadi */
   *:focus-visible {
     outline: 2px solid rgb(var(--color-primary-500));
     outline-offset: 2px;
-    border-radius: 6px;
   }
 
-  /* Custom scrollbars — thin, minimalist (MD3) */
+  /* Scrollbar — ingichka, mavzuga mos (MD3) */
+  @supports (scrollbar-color: auto) {
+    html {
+      scrollbar-color: rgb(var(--gray-400) / 0.55) transparent;
+    }
+    .dark {
+      scrollbar-color: rgb(var(--slate-500) / 0.6) transparent;
+    }
+    * {
+      scrollbar-width: thin;
+    }
+  }
   *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 0.625rem;
+    height: 0.625rem;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
   }
   *::-webkit-scrollbar-thumb {
-    background-color: rgb(0 0 0 / 0.12);
-    border-radius: 10px;
+    background-color: rgb(var(--gray-500) / 0.28);
+    border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(0 0 0 / 0.22);
+    background-color: rgb(var(--gray-500) / 0.45);
   }
   .dark *::-webkit-scrollbar-thumb {
-    background-color: rgb(255 255 255 / 0.1);
+    background-color: rgb(255 255 255 / 0.12);
   }
   .dark *::-webkit-scrollbar-thumb:hover {
-    background-color: rgb(255 255 255 / 0.2);
+    background-color: rgb(255 255 255 / 0.22);
   }
 }
 
 @layer components {
-  /* === SURFACE / CARDS (Material 3 elevation) === */
+  /* === KARTA (MD3 outlined/elevated card) === */
   .glass-card {
-    @apply bg-surface border border-gray-200/70 dark:border-slate-700/60 rounded-2xl shadow-card;
+    @apply bg-surface border border-outline-variant/80 dark:border-slate-700/70 rounded-2xl shadow-card;
     transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
   }
   .glass-card:hover {
@@ -119,26 +303,35 @@
   }
 
   .surface-tonal {
-    @apply bg-gray-50 dark:bg-slate-800/60 border border-gray-200/60 dark:border-slate-700/60 rounded-2xl;
+    @apply bg-surface-container-low dark:bg-slate-800/60 border border-outline-variant/70 dark:border-slate-700/60 rounded-2xl;
   }
 
-  /* === BUTTONS (Material 3 filled / outlined / text) === */
+  /* === TUGMALAR (MD3 filled / tonal / outlined / text) === */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 bg-primary-600 text-white
-           px-5 h-11 min-h-[44px] rounded-full text-sm font-medium tracking-[0.005em]
+    @apply inline-flex whitespace-nowrap items-center justify-center gap-2 bg-primary-600 text-white
+           px-5 h-11 min-h-[2.75rem] rounded-full text-sm font-medium tracking-[0.006em]
            hover:bg-primary-700 active:bg-primary-800
-           disabled:opacity-50 disabled:cursor-not-allowed
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none
            shadow-sm shadow-primary-600/20 hover:shadow-md hover:shadow-primary-600/25
-           transition-all duration-200 ease-out;
+           transition-all duration-200 ease-md-standard;
+  }
+
+  .btn-tonal {
+    @apply inline-flex whitespace-nowrap items-center justify-center gap-2
+           bg-primary-100 text-primary-900 dark:bg-primary-900/50 dark:text-primary-100
+           px-5 h-11 min-h-[2.75rem] rounded-full text-sm font-medium
+           hover:bg-primary-200/80 dark:hover:bg-primary-900/70
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200 ease-md-standard;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 bg-surface text-gray-800 dark:text-slate-200
-           px-5 h-11 min-h-[44px] rounded-full text-sm font-medium
-           border border-gray-300 dark:border-slate-600
-           hover:bg-gray-50 dark:hover:bg-slate-700/60
+    @apply inline-flex whitespace-nowrap items-center justify-center gap-2 bg-surface text-gray-800 dark:text-slate-200
+           px-5 h-11 min-h-[2.75rem] rounded-full text-sm font-medium
+           border border-outline/60 dark:border-slate-600
+           hover:bg-gray-100/70 dark:hover:bg-slate-700/60
            disabled:opacity-50 disabled:cursor-not-allowed
-           transition-all duration-200 ease-out;
+           transition-all duration-200 ease-md-standard;
   }
 
   .btn-text {
@@ -149,30 +342,34 @@
   }
 
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 bg-red-600 text-white
+    @apply inline-flex whitespace-nowrap items-center justify-center gap-2 bg-red-600 text-white
            px-5 h-11 rounded-full text-sm font-medium
-           hover:bg-red-700 active:bg-red-800 transition-colors duration-200;
+           hover:bg-red-700 active:bg-red-800
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-colors duration-200;
   }
 
-  /* Icon-only button — accessible 40px target */
+  /* Faqat ikonka — 40dp nishon */
   .btn-icon {
-    @apply inline-flex items-center justify-center w-10 h-10 rounded-full
+    @apply inline-flex items-center justify-center w-10 h-10 rounded-full shrink-0
            text-gray-500 dark:text-slate-400
            hover:bg-gray-100 dark:hover:bg-slate-700/60
            hover:text-gray-900 dark:hover:text-white
            transition-colors duration-200;
   }
 
-  /* === INPUTS / SELECTS (Material 3 outlined) === */
+  /* === MAYDONLAR (MD3 outlined text field) === */
   .input-field {
-    @apply w-full px-4 py-3 min-h-[44px] rounded-xl border border-gray-300 dark:border-slate-600
+    @apply w-full px-4 py-3 min-h-[2.75rem] rounded-xl border border-gray-300 dark:border-slate-600
            bg-surface dark:bg-slate-800 text-gray-900 dark:text-slate-100
            placeholder-gray-400 dark:placeholder-slate-500
-           focus:ring-4 focus:ring-primary-500/15 focus:border-primary-500
-           outline-none transition-all duration-200;
+           hover:border-gray-400 dark:hover:border-slate-500
+           focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:focus:border-primary-400 dark:focus:ring-primary-400
+           disabled:opacity-60 disabled:cursor-not-allowed
+           outline-none transition-[border-color,box-shadow] duration-200;
   }
 
-  /* === BADGES === */
+  /* === BADGE === */
   .badge-success {
     @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold
            bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400;
@@ -190,25 +387,24 @@
            bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400;
   }
 
-  /* === TYPOGRAPHY — responsive scale (MD3 display/headline/title) === */
+  /* === TIPOGRAFIYA (MD3 headline / title / label) === */
   .section-title {
-    @apply text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white;
+    @apply text-[1.375rem] sm:text-2xl font-semibold tracking-[-0.015em] text-gray-900 dark:text-white;
   }
   .section-subtitle {
     @apply text-xs sm:text-sm text-gray-500 dark:text-slate-400 mt-1;
   }
   .label-text {
-    @apply text-[11px] font-semibold uppercase tracking-[0.1em] text-gray-500 dark:text-slate-400;
+    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-gray-500 dark:text-slate-400;
   }
 
-  /* === PAGE HEADER (responsive flex) === */
+  /* === SAHIFA SARLAVHASI === */
   .page-header {
     @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5 sm:mb-6;
   }
 
-  /* === RESPONSIVE TABLE WRAPPER ===
-     Wraps tables so they scroll horizontally on small screens without breaking the layout.
-     The wrapper element should also have `rounded-2xl` for nice clipping. */
+  /* === JADVAL O'RAMI ===
+     Kichik ekranda gorizontal skroll; katta ekranda jadval to'liq kenglikda. */
   .table-responsive {
     @apply -mx-4 sm:mx-0 overflow-x-auto;
     -webkit-overflow-scrolling: touch;
@@ -225,12 +421,12 @@
     @apply animate-spin rounded-full border-4 border-primary-200 border-t-primary-600;
   }
 
-  /* === DIALOG / MODAL surface === */
+  /* === DIALOG (MD3: 28dp burchak) === */
   .md3-dialog {
-    @apply bg-surface dark:bg-slate-800 rounded-3xl shadow-2xl border border-gray-200/60 dark:border-slate-700/60;
+    @apply bg-surface dark:bg-slate-800 rounded-md-xl shadow-2xl border border-outline-variant/60 dark:border-slate-700/60;
   }
 
-  /* === STATE LAYER === simulate Material's hover/press state-layer */
+  /* === STATE LAYER — MD3 hover/press holat qatlami === */
   .state-layer {
     @apply relative isolate;
   }
@@ -244,9 +440,24 @@
   .state-layer:active::before {
     @apply opacity-[0.12];
   }
+
+  /* === NAVIGATSIYA TOOLTIP (rail rejimi) === */
+  .md-tooltip {
+    @apply fixed z-[60] px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap pointer-events-none
+           bg-gray-900 text-white dark:bg-slate-100 dark:text-slate-900 shadow-md-2;
+    animation: fadeIn 0.12s ease-out both;
+  }
 }
 
 @layer utilities {
+  /* Sahifa gutter — ekran kengligiga qarab suyuq (16px … ~3rem) */
+  .page-gutter {
+    padding-inline: clamp(1rem, 1.7vw, 3rem);
+    padding-top: clamp(1.25rem, 1.5vw, 2.75rem);
+    /* notch'li qurilmada safe-area ham hisobga olinadi (alohida safe-pb kerak emas) */
+    padding-bottom: max(clamp(1.25rem, 1.5vw, 2.75rem), env(safe-area-inset-bottom));
+  }
+
   /* === MOTION === */
   .animate-slide-in-right {
     animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -259,7 +470,7 @@
   /* Staggered fade-in for detail panel sections */
   .detail-section {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(0.75rem);
     animation: detailFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   .detail-section:nth-child(1) { animation-delay: 0.08s; }
@@ -268,7 +479,7 @@
   .detail-section:nth-child(4) { animation-delay: 0.26s; }
   .detail-section:nth-child(5) { animation-delay: 0.32s; }
 
-  /* Detail panel wrapper transitions for smooth open/close */
+  /* Detail panel — yonma-yon (lg+) yoki ro'yxat ostida (< lg) */
   .detail-panel-wrapper {
     transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1),
                 margin 0.4s cubic-bezier(0.16, 1, 0.3, 1),
@@ -282,11 +493,10 @@
     pointer-events: none;
   }
   .detail-panel-wrapper.open {
-    width: 460px;
+    width: 28.75rem;
     margin-left: 1.25rem;
     opacity: 1;
   }
-  /* On tablet/phone the detail panel takes the full width below the list */
   @media (max-width: 1023px) {
     .detail-panel-wrapper.open {
       width: 100%;
@@ -306,7 +516,7 @@
   .detail-header-text {
     animation: detailFadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards;
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(0.5rem);
   }
 
   /* Snackbar slide up */
@@ -349,7 +559,7 @@
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(40px) scale(0.97);
+    transform: translateX(2.5rem) scale(0.97);
   }
   to {
     opacity: 1;
@@ -360,7 +570,7 @@
 @keyframes detailFadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(0.75rem);
   }
   to {
     opacity: 1;
@@ -382,7 +592,7 @@
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translate(-50%, 20px);
+    transform: translate(-50%, 1.25rem);
   }
   to {
     opacity: 1;
@@ -417,7 +627,7 @@
 @keyframes modalPanelMobileOut {
   to {
     opacity: 0;
-    transform: translateY(72px);
+    transform: translateY(4.5rem);
   }
 }
 
@@ -425,7 +635,7 @@
 @keyframes modalPanelDesktop {
   from {
     opacity: 0;
-    transform: scale(0.95) translateY(12px);
+    transform: scale(0.95) translateY(0.75rem);
   }
   to {
     opacity: 1;
@@ -435,7 +645,7 @@
 @keyframes modalPanelDesktopOut {
   to {
     opacity: 0;
-    transform: scale(0.96) translateY(8px);
+    transform: scale(0.96) translateY(0.5rem);
   }
 }
 

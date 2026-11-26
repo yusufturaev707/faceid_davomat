@@ -196,10 +196,10 @@ export default function EmbeddingPage() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-600 dark:text-slate-300">Base64 string kiriting</p>
-                  <p className="text-[11px] text-gray-400 dark:text-slate-500">data:image prefiksi bilan yoki sof base64</p>
+                  <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500">data:image prefiksi bilan yoki sof base64</p>
                 </div>
                 {base64Input.trim() && (
-                  <span className="ml-auto text-[10px] font-medium text-primary-500 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 px-2 py-0.5 rounded-full">
+                  <span className="ml-auto text-[0.625rem] font-medium text-primary-500 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20 px-2 py-0.5 rounded-full">
                     {(base64Input.trim().length / 1024).toFixed(1)} KB
                   </span>
                 )}
@@ -324,7 +324,7 @@ export default function EmbeddingPage() {
 
               {/* Values */}
               <div className="px-4 pb-4">
-                <div className="max-h-44 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[11px] leading-6 ring-1 ring-gray-100 dark:ring-slate-700/40">
+                <div className="max-h-44 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[0.6875rem] leading-6 ring-1 ring-gray-100 dark:ring-slate-700/40">
                   <span className="text-gray-300 dark:text-slate-600">[</span>
                   {result.embedding.map((v, i) => (
                     <span key={i}>
@@ -360,7 +360,7 @@ export default function EmbeddingPage() {
               </div>
 
               {/* Izoh */}
-              <div className="px-4 pt-3 text-[12px] text-gray-600 dark:text-slate-400 leading-relaxed">
+              <div className="px-4 pt-3 text-[0.75rem] text-gray-600 dark:text-slate-400 leading-relaxed">
                 Bu DB <code className="font-mono bg-gray-100 dark:bg-slate-700/50 px-1.5 py-0.5 rounded">student_ps_data.embedding</code>{" "}
                 (<code className="font-mono">LargeBinary</code>) ustuniga yoziladigan format bilan
                 <strong> aynan bir xil</strong>. Tashqi tizim bilan almashish yoki to'g'ridan-to'g'ri SQL{" "}
@@ -370,7 +370,7 @@ export default function EmbeddingPage() {
               {/* Base64 */}
               <div className="px-4 pt-3 pb-2">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                  <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
                     Base64
                   </span>
                   <CopyBtn
@@ -378,7 +378,7 @@ export default function EmbeddingPage() {
                     onClick={() => copyText(result.embedding_b64 ?? "", setBytesCopied)}
                   />
                 </div>
-                <div className="max-h-32 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[11px] leading-relaxed break-all ring-1 ring-gray-100 dark:ring-slate-700/40 text-indigo-700 dark:text-indigo-300">
+                <div className="max-h-32 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[0.6875rem] leading-relaxed break-all ring-1 ring-gray-100 dark:ring-slate-700/40 text-indigo-700 dark:text-indigo-300">
                   {result.embedding_b64}
                 </div>
               </div>
@@ -386,7 +386,7 @@ export default function EmbeddingPage() {
               {/* Hex (frontend'da convert qilamiz) */}
               <div className="px-4 pb-4">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                  <span className="text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
                     Hex
                   </span>
                   <CopyBtn
@@ -401,7 +401,7 @@ export default function EmbeddingPage() {
                     }}
                   />
                 </div>
-                <div className="max-h-24 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[11px] leading-relaxed break-all ring-1 ring-gray-100 dark:ring-slate-700/40 text-gray-600 dark:text-slate-400">
+                <div className="max-h-24 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[0.6875rem] leading-relaxed break-all ring-1 ring-gray-100 dark:ring-slate-700/40 text-gray-600 dark:text-slate-400">
                   {(() => {
                     const bin = atob(result.embedding_b64);
                     let hex = "";
@@ -434,7 +434,7 @@ export default function EmbeddingPage() {
                 <CopyBtn active={b64Copied} onClick={() => copyText(imgBase64, setB64Copied)} />
               </div>
               <div className="p-4">
-                <div className="max-h-32 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[11px] text-gray-500 dark:text-slate-400 break-all leading-5 ring-1 ring-gray-100 dark:ring-slate-700/40">
+                <div className="max-h-32 overflow-y-auto bg-gray-50 dark:bg-slate-900/40 rounded-xl p-3 font-mono text-[0.6875rem] text-gray-500 dark:text-slate-400 break-all leading-5 ring-1 ring-gray-100 dark:ring-slate-700/40">
                   {imgBase64}
                 </div>
               </div>
@@ -467,7 +467,7 @@ function StatCard({ label, value, variant }: {
 
   return (
     <div className={`rounded-xl px-4 py-3 ring-1 ${styles[variant]}`}>
-      <p className="text-[10px] uppercase tracking-wider text-gray-400 dark:text-slate-500 font-medium mb-0.5">{label}</p>
+      <p className="text-[0.625rem] uppercase tracking-wider text-gray-400 dark:text-slate-500 font-medium mb-0.5">{label}</p>
       <p className={`text-sm font-bold ${valueStyles[variant]}`}>{value}</p>
     </div>
   );

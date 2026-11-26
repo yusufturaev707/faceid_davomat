@@ -147,13 +147,13 @@ export default function Md3Select({
         <button
           type="button"
           onClick={() => pick("")}
-          className="w-full text-left px-3 py-2 rounded-xl text-[12.5px] text-gray-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-slate-700/50 transition-colors"
+          className="w-full text-left px-3 py-2 rounded-xl text-[0.78125rem] text-gray-400 dark:text-slate-500 hover:bg-gray-100 dark:hover:bg-slate-700/50 transition-colors"
         >
           {placeholder}
         </button>
       )}
       {options.length === 0 ? (
-        <div className="px-3 py-6 text-center text-[12.5px] text-gray-400 dark:text-slate-500">
+        <div className="px-3 py-6 text-center text-[0.78125rem] text-gray-400 dark:text-slate-500">
           Variant yo'q
         </div>
       ) : (
@@ -169,7 +169,7 @@ export default function Md3Select({
               title={o.label}
               onClick={() => !o.disabled && pick(o.value)}
               className={`w-full text-left rounded-xl flex items-center transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                lg ? "px-4 py-3 gap-3 text-[14px]" : "px-3 py-2 gap-2 text-[13px]"
+                lg ? "px-4 py-3 gap-3 text-[0.875rem]" : "px-3 py-2 gap-2 text-[0.8125rem]"
               } ${
                 isActive
                   ? "bg-primary-50 dark:bg-primary-900/30"
@@ -193,7 +193,7 @@ export default function Md3Select({
                     {o.label}
                   </span>
                   {o.sublabel && (
-                    <span className="block mt-0.5 text-[12.5px] leading-snug text-gray-500 dark:text-slate-400">
+                    <span className="block mt-0.5 text-[0.78125rem] leading-snug text-gray-500 dark:text-slate-400">
                       {o.sublabel}
                     </span>
                   )}
@@ -207,7 +207,7 @@ export default function Md3Select({
                     {o.label}
                   </span>
                   {o.sublabel && (
-                    <span className="text-gray-400 dark:text-slate-500 text-[12px] shrink-0">
+                    <span className="text-gray-400 dark:text-slate-500 text-[0.75rem] shrink-0">
                       · {o.sublabel}
                     </span>
                   )}
@@ -240,7 +240,7 @@ export default function Md3Select({
       {lg && label && (
         // MD3 outlined label — ramka chizig'i ustida, fon bilan "kesadi".
         <span
-          className={`pointer-events-none absolute -top-2 left-3 z-[1] px-1 text-[12px] font-medium leading-none bg-white dark:bg-slate-800 ${
+          className={`pointer-events-none absolute -top-2 left-3 z-[1] px-1 text-[0.75rem] font-medium leading-none bg-white dark:bg-slate-800 ${
             open ? "text-primary-600 dark:text-primary-400" : "text-gray-500 dark:text-slate-400"
           } ${disabled ? "opacity-60" : ""}`}
         >
@@ -257,8 +257,8 @@ export default function Md3Select({
         onClick={() => setOpen((o) => !o)}
         className={`w-full flex items-center border bg-surface dark:bg-slate-800 text-left transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${
           lg
-            ? "min-h-14 pl-4 pr-3 py-2.5 gap-3 rounded-2xl text-[15px]"
-            : "h-9 pl-3 pr-2.5 gap-2 rounded-xl text-[13px]"
+            ? "min-h-14 pl-4 pr-3 py-2.5 gap-3 rounded-2xl text-[0.9375rem]"
+            : "h-9 pl-3 pr-2.5 gap-2 rounded-xl text-[0.8125rem]"
         } ${
           open
             ? "border-primary-500 ring-4 ring-primary-500/15"
@@ -275,7 +275,7 @@ export default function Md3Select({
                 {selected.label}
               </span>
               {selected.sublabel && (
-                <span className="block mt-0.5 text-[12.5px] leading-snug text-gray-500 dark:text-slate-400">
+                <span className="block mt-0.5 text-[0.78125rem] leading-snug text-gray-500 dark:text-slate-400">
                   {selected.sublabel}
                 </span>
               )}
@@ -300,7 +300,7 @@ export default function Md3Select({
               {selected.label}
             </span>
             {selected.sublabel && (
-              <span className="text-gray-400 dark:text-slate-500 text-[12px] shrink-0">
+              <span className="text-gray-400 dark:text-slate-500 text-[0.75rem] shrink-0">
                 · {selected.sublabel}
               </span>
             )}

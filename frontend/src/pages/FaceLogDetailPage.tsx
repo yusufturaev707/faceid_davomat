@@ -79,7 +79,7 @@ export default function FaceLogDetailPage() {
             <div className="px-5 py-3 bg-gray-50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-700">
               <h3 className="text-sm font-semibold text-gray-700 dark:text-slate-300">{item.label}</h3>
             </div>
-            <div className="p-5 flex items-center justify-center min-h-[200px]">
+            <div className="p-5 flex items-center justify-center min-h-[12.5rem]">
               {item.img ? (
                 <AuthImage src={`/admin/face-logs/${log.id}/image/${item.type}`} alt={item.type.toUpperCase()} className="max-w-full max-h-64 rounded-xl object-contain" />
               ) : (

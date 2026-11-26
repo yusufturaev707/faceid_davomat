@@ -112,13 +112,13 @@ export default function MetricChart({ title, points, format, yMax, fromMs, toMs,
   return (
     <div className="glass-card p-4">
       <div className="flex items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">{title}</h3>
+        <h3 className="text-[0.8125rem] font-semibold text-gray-900 dark:text-white truncate">{title}</h3>
         <div className="text-right shrink-0">
-          <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-white">
+          <span className="text-[0.9375rem] font-bold tabular-nums text-gray-900 dark:text-white">
             {last ? format(last.v) : "—"}
           </span>
           {peak && (
-            <span className="ml-2 text-[11px] text-gray-500 dark:text-slate-400 tabular-nums">
+            <span className="ml-2 text-[0.6875rem] text-gray-500 dark:text-slate-400 tabular-nums">
               cho'qqi {format(peak.v)}
             </span>
           )}
@@ -126,7 +126,7 @@ export default function MetricChart({ title, points, format, yMax, fromMs, toMs,
       </div>
 
       <div className="flex gap-2">
-        <div className="w-14 shrink-0 h-32 flex flex-col justify-between items-end text-[10px] tabular-nums text-gray-400 dark:text-slate-500">
+        <div className="w-14 shrink-0 h-32 flex flex-col justify-between items-end text-[0.625rem] tabular-nums text-gray-400 dark:text-slate-500">
           <span>{format(top)}</span>
           <span>{format(top / 2)}</span>
           <span>{format(0)}</span>
@@ -145,7 +145,7 @@ export default function MetricChart({ title, points, format, yMax, fromMs, toMs,
               ))}
             </div>
             {values.length === 0 ? (
-              <div className="absolute inset-0 flex items-center justify-center text-[12px] text-gray-400 dark:text-slate-500">
+              <div className="absolute inset-0 flex items-center justify-center text-[0.75rem] text-gray-400 dark:text-slate-500">
                 Ma'lumot yo'q
               </div>
             ) : (
@@ -175,7 +175,7 @@ export default function MetricChart({ title, points, format, yMax, fromMs, toMs,
                   style={{ left: `${(x(h.t) / W) * 100}%` }}
                 />
                 <div
-                  className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-primary-600 dark:bg-primary-500 ring-2 ring-white dark:ring-slate-900 pointer-events-none"
+                  className="absolute w-2.5 h-2.5 -ml-[0.3125rem] -mt-[0.3125rem] rounded-full bg-primary-600 dark:bg-primary-500 ring-2 ring-white dark:ring-slate-900 pointer-events-none"
                   style={{ left: `${(x(h.t) / W) * 100}%`, top: `${(y(h.v) / H) * 100}%` }}
                 />
                 <div
@@ -185,13 +185,13 @@ export default function MetricChart({ title, points, format, yMax, fromMs, toMs,
                     transform: `translate(${x(h.t) / W > 0.7 ? "calc(-100% - 8px)" : "8px"}, 0)`,
                   }}
                 >
-                  <p className="text-[12px] font-bold tabular-nums leading-tight">{format(h.v)}</p>
-                  <p className="text-[10.5px] text-gray-300 leading-tight">{new Date(h.t).toLocaleString("uz-UZ", { hour12: false })}</p>
+                  <p className="text-[0.75rem] font-bold tabular-nums leading-tight">{format(h.v)}</p>
+                  <p className="text-[0.65625rem] text-gray-300 leading-tight">{new Date(h.t).toLocaleString("uz-UZ", { hour12: false })}</p>
                 </div>
               </>
             )}
           </div>
-          <div className="flex justify-between mt-1 text-[10px] tabular-nums text-gray-400 dark:text-slate-500">
+          <div className="flex justify-between mt-1 text-[0.625rem] tabular-nums text-gray-400 dark:text-slate-500">
             <span>{clock(fromMs)}</span>
             <span>{clock(fromMs + span / 2)}</span>
             <span>{clock(toMs)}</span>

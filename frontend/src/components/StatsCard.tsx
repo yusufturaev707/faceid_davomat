@@ -31,14 +31,14 @@ export default function StatsCard({
     <div className="glass-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[12px] sm:text-sm text-gray-500 dark:text-slate-400 font-medium truncate">
+          <p className="text-[0.75rem] sm:text-sm text-gray-500 dark:text-slate-400 font-medium truncate">
             {title}
           </p>
           <p className={`text-2xl sm:text-3xl font-bold mt-1.5 sm:mt-2 ${valueColors[color]} tabular-nums`}>
             {value}
           </p>
           {subtitle && (
-            <p className="text-[11px] sm:text-xs text-gray-400 dark:text-slate-500 mt-1.5 line-clamp-2">
+            <p className="text-[0.6875rem] sm:text-xs text-gray-400 dark:text-slate-500 mt-1.5 line-clamp-2">
               {subtitle}
             </p>
           )}

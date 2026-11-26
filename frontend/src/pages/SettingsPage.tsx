@@ -81,15 +81,15 @@ export default function SettingsPage() {
                 : "bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300"
             }`}
           >
-            <span className="w-[18px] h-[18px]">
+            <span className="w-[1.125rem] h-[1.125rem]">
               <GlobeIcon />
             </span>
           </div>
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-gray-800 dark:text-slate-200">
+            <p className="text-[0.8125rem] font-semibold text-gray-800 dark:text-slate-200">
               Ma'lumot qamrovi
             </p>
-            <p className="text-[13px] text-gray-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+            <p className="text-[0.8125rem] text-gray-600 dark:text-slate-400 mt-0.5 leading-relaxed">
               {isGlobal ? (
                 <>
                   Siz <strong>barcha viloyatlar</strong> ma'lumotini ko'rasiz.
@@ -135,7 +135,7 @@ function Field({
 }) {
   return (
     <div className="flex items-start gap-2.5">
-      <span className="w-4 h-4 mt-[3px] shrink-0 text-gray-400 dark:text-slate-500">
+      <span className="w-4 h-4 mt-[0.1875rem] shrink-0 text-gray-400 dark:text-slate-500">
         {icon}
       </span>
       <div className="min-w-0">
@@ -175,7 +175,7 @@ function Chip({
 }) {
   return (
     <span
-      className={`px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${CHIP_TONES[tone]}`}
+      className={`px-2.5 py-0.5 rounded-full text-[0.71875rem] font-semibold ${CHIP_TONES[tone]}`}
     >
       {children}
     </span>

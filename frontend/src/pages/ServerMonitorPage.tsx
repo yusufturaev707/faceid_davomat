@@ -52,7 +52,7 @@ function Meter({ label, pct, detail }: { label: string; pct: number | null; deta
   const tone = pctTone(pct);
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
+      <div className="flex items-baseline justify-between gap-2 text-[0.78125rem]">
         <span className="text-gray-600 dark:text-slate-300 truncate">{label}</span>
         <span className="font-semibold tabular-nums text-gray-900 dark:text-white">
           {pct == null ? "—" : `${pct.toFixed(1)}%`}
@@ -66,7 +66,7 @@ function Meter({ label, pct, detail }: { label: string; pct: number | null; deta
           style={{ width: `${Math.min(100, Math.max(0, pct ?? 0))}%` }}
         />
       </div>
-      {detail && <p className="mt-1 text-[11px] text-gray-500 dark:text-slate-400 tabular-nums">{detail}</p>}
+      {detail && <p className="mt-1 text-[0.6875rem] text-gray-500 dark:text-slate-400 tabular-nums">{detail}</p>}
     </div>
   );
 }
@@ -85,7 +85,7 @@ function Card({
   return (
     <section className={`glass-card p-4 sm:p-5 ${className}`}>
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h2 className="text-[14px] font-bold text-gray-900 dark:text-white">{title}</h2>
+        <h2 className="text-[0.875rem] font-bold text-gray-900 dark:text-white">{title}</h2>
         {right}
       </div>
       {children}
@@ -96,7 +96,7 @@ function Card({
 function SectionError({ section }: { section: MonitorSection<unknown> }) {
   if (section.ok) return null;
   return (
-    <p className="text-[12.5px] text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/30 rounded-lg px-3 py-2">
+    <p className="text-[0.78125rem] text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/30 rounded-lg px-3 py-2">
       Ma'lumot olinmadi: {section.error}
     </p>
   );
@@ -121,7 +121,7 @@ function Status({ tone, children }: { tone: "ok" | "warn" | "crit" | "muted"; ch
 
 function KV({ k, v }: { k: string; v: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5 border-b border-gray-100 dark:border-slate-700/50 last:border-0 text-[12.5px]">
+    <div className="flex items-baseline justify-between gap-3 py-1.5 border-b border-gray-100 dark:border-slate-700/50 last:border-0 text-[0.78125rem]">
       <span className="text-gray-500 dark:text-slate-400">{k}</span>
       <span className="font-medium text-gray-900 dark:text-slate-100 tabular-nums text-right min-w-0 truncate">{v}</span>
     </div>
@@ -131,15 +131,15 @@ function KV({ k, v }: { k: string; v: React.ReactNode }) {
 function Stat({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
   return (
     <div className="surface-tonal px-4 py-3">
-      <p className="text-[11.5px] text-gray-500 dark:text-slate-400 truncate">{label}</p>
+      <p className="text-[0.71875rem] text-gray-500 dark:text-slate-400 truncate">{label}</p>
       <p className="text-xl font-bold tabular-nums text-gray-900 dark:text-white mt-0.5">{value}</p>
-      {hint && <p className="text-[10.5px] text-gray-400 dark:text-slate-500 mt-0.5">{hint}</p>}
+      {hint && <p className="text-[0.65625rem] text-gray-400 dark:text-slate-500 mt-0.5">{hint}</p>}
     </div>
   );
 }
 
-const th = "px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400";
-const td = "px-3 py-2 text-[12.5px] text-gray-800 dark:text-slate-200 tabular-nums";
+const th = "px-3 py-2 text-left text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400";
+const td = "px-3 py-2 text-[0.78125rem] text-gray-800 dark:text-slate-200 tabular-nums";
 
 function unitStatus(u: MonitorUnit): { tone: Tone; label: string } {
   if (u.load_state === "not-found") return { tone: "muted", label: "o'rnatilmagan" };
@@ -166,7 +166,7 @@ const ALERT_STYLE: Record<MonitorAlert["level"], { box: string; label: string }>
 function ProcessTable({ rows }: { rows: MonitorProcess[] }) {
   return (
     <div className="overflow-x-auto -mx-1">
-      <table className="w-full min-w-[560px]">
+      <table className="w-full min-w-[35rem]">
         <thead>
           <tr>
             <th className={th}>PID</th>
@@ -184,7 +184,7 @@ function ProcessTable({ rows }: { rows: MonitorProcess[] }) {
               <td className={`${td} font-medium`}>
                 {p.name}
                 {p.group && (
-                  <span className="ml-2 text-[10.5px] px-1.5 py-0.5 rounded bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
+                  <span className="ml-2 text-[0.65625rem] px-1.5 py-0.5 rounded bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300">
                     FaceID
                   </span>
                 )}
@@ -213,14 +213,14 @@ function Overview({ data }: { data: ServerOverview }) {
       {data.alerts.length > 0 ? (
         <div className="space-y-2">
           {data.alerts.map((a, i) => (
-            <div key={i} className={`rounded-xl px-4 py-2.5 text-[13px] ring-1 flex gap-2 ${ALERT_STYLE[a.level].box}`}>
+            <div key={i} className={`rounded-xl px-4 py-2.5 text-[0.8125rem] ring-1 flex gap-2 ${ALERT_STYLE[a.level].box}`}>
               <span className="font-semibold shrink-0">{ALERT_STYLE[a.level].label}:</span>
               <span>{a.message}</span>
             </div>
           ))}
         </div>
       ) : (
-        <div className="rounded-xl px-4 py-2.5 text-[13px] ring-1 bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-900/25 dark:text-emerald-200 dark:ring-emerald-800/60">
+        <div className="rounded-xl px-4 py-2.5 text-[0.8125rem] ring-1 bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-900/25 dark:text-emerald-200 dark:ring-emerald-800/60">
           Hammasi joyida — muammo aniqlanmadi.
         </div>
       )}
@@ -316,7 +316,7 @@ function Overview({ data }: { data: ServerOverview }) {
         title="Tizim yuklamasi"
         right={
           activity.ok ? (
-            <span className="text-[11px] text-gray-400 dark:text-slate-500">
+            <span className="text-[0.6875rem] text-gray-400 dark:text-slate-500">
               hisoblangan {formatTime(activity.computed_at)}
             </span>
           ) : undefined
@@ -432,10 +432,10 @@ function Overview({ data }: { data: ServerOverview }) {
       <Card title="Celery workerlari">
         {celery.ok ? (
           celery.workers.length === 0 ? (
-            <p className="text-[13px] text-red-700 dark:text-red-300">Birorta worker javob bermadi.</p>
+            <p className="text-[0.8125rem] text-red-700 dark:text-red-300">Birorta worker javob bermadi.</p>
           ) : (
             <div className="overflow-x-auto -mx-1">
-              <table className="w-full min-w-[720px]">
+              <table className="w-full min-w-[45rem]">
                 <thead>
                   <tr>
                     <th className={th}>Worker</th>
@@ -459,7 +459,7 @@ function Overview({ data }: { data: ServerOverview }) {
                         {w.active.length === 0
                           ? <span className="text-gray-400 dark:text-slate-500">bo'sh</span>
                           : w.active.map((t, i) => (
-                              <div key={i} className="truncate max-w-[320px]">
+                              <div key={i} className="truncate max-w-[20rem]">
                                 {t.name}
                                 {t.running_seconds != null && (
                                   <span className="text-gray-500 dark:text-slate-400"> · {formatDuration(t.running_seconds)}</span>
@@ -484,10 +484,10 @@ function Overview({ data }: { data: ServerOverview }) {
         <Card title="Servislar (systemd)">
           {services.ok ? (
             !services.available ? (
-              <p className="text-[13px] text-gray-500 dark:text-slate-400">Bu serverda systemctl yo'q.</p>
+              <p className="text-[0.8125rem] text-gray-500 dark:text-slate-400">Bu serverda systemctl yo'q.</p>
             ) : (
               <div className="overflow-x-auto -mx-1">
-                <table className="w-full min-w-[520px]">
+                <table className="w-full min-w-[32.5rem]">
                   <thead>
                     <tr>
                       <th className={th}>Unit</th>
@@ -505,7 +505,7 @@ function Overview({ data }: { data: ServerOverview }) {
                           <td className={td}>
                             <p className="font-medium">{u.unit.replace(/\.service$/, "")}</p>
                             {u.description && u.load_state !== "not-found" && (
-                              <p className="text-[11px] text-gray-500 dark:text-slate-400 truncate max-w-[260px]">
+                              <p className="text-[0.6875rem] text-gray-500 dark:text-slate-400 truncate max-w-[16.25rem]">
                                 {u.description}
                               </p>
                             )}
@@ -533,10 +533,10 @@ function Overview({ data }: { data: ServerOverview }) {
         <Card title="FaceID komponentlari (jarayonlar)">
           {system.ok ? (
             system.groups.length === 0 ? (
-              <p className="text-[13px] text-gray-500 dark:text-slate-400">Komponent jarayonlari topilmadi.</p>
+              <p className="text-[0.8125rem] text-gray-500 dark:text-slate-400">Komponent jarayonlari topilmadi.</p>
             ) : (
               <div className="overflow-x-auto -mx-1">
-                <table className="w-full min-w-[480px]">
+                <table className="w-full min-w-[30rem]">
                   <thead>
                     <tr>
                       <th className={th}>Komponent</th>
@@ -558,7 +558,7 @@ function Overview({ data }: { data: ServerOverview }) {
                     ))}
                   </tbody>
                 </table>
-                <p className="mt-2 text-[11px] text-gray-400 dark:text-slate-500">
+                <p className="mt-2 text-[0.6875rem] text-gray-400 dark:text-slate-500">
                   CPU: 100% = bitta yadro to'liq band. RAM — jarayonlar RSS yig'indisi (umumiy sahifalar takror sanaladi).
                 </p>
               </div>
@@ -580,7 +580,7 @@ function Overview({ data }: { data: ServerOverview }) {
                   key={k}
                   type="button"
                   onClick={() => setProcSort(k)}
-                  className={`px-3 h-7 rounded-full text-[12px] font-medium ${
+                  className={`px-3 h-7 rounded-full text-[0.75rem] font-medium ${
                     procSort === k
                       ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-sm"
                       : "text-gray-600 dark:text-slate-400"
@@ -601,19 +601,19 @@ function Overview({ data }: { data: ServerOverview }) {
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <Card title="Uzoq davom etayotgan so'rovlar (> 5 s)">
             {(db.long_queries ?? []).length === 0 ? (
-              <p className="text-[13px] text-gray-500 dark:text-slate-400">Yo'q.</p>
+              <p className="text-[0.8125rem] text-gray-500 dark:text-slate-400">Yo'q.</p>
             ) : (
               <div className="space-y-2">
                 {db.long_queries!.map((q) => (
                   <div key={q.pid} className="surface-tonal p-3">
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-gray-500 dark:text-slate-400">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[0.71875rem] text-gray-500 dark:text-slate-400">
                       <span className="font-semibold text-gray-900 dark:text-white">{formatDuration(q.duration_seconds)}</span>
                       <span>pid {q.pid}</span>
                       <span>{q.state}</span>
                       {q.wait && <span>kutmoqda: {q.wait}</span>}
                       {q.application && <span>{q.application}</span>}
                     </div>
-                    <pre className="mt-1.5 text-[11.5px] font-mono whitespace-pre-wrap break-all text-gray-800 dark:text-slate-200">
+                    <pre className="mt-1.5 text-[0.71875rem] font-mono whitespace-pre-wrap break-all text-gray-800 dark:text-slate-200">
                       {q.query}
                     </pre>
                   </div>
@@ -623,7 +623,7 @@ function Overview({ data }: { data: ServerOverview }) {
           </Card>
           <Card title="Eng katta jadvallar">
             <div className="overflow-x-auto -mx-1">
-              <table className="w-full min-w-[420px]">
+              <table className="w-full min-w-[26.25rem]">
                 <thead>
                   <tr>
                     <th className={th}>Jadval</th>
@@ -712,10 +712,10 @@ export default function ServerMonitorPage() {
         </div>
         {tab === "overview" && (
           <div className="flex items-center gap-2">
-            <span className="text-[11.5px] text-gray-500 dark:text-slate-400 tabular-nums">
+            <span className="text-[0.71875rem] text-gray-500 dark:text-slate-400 tabular-nums">
               {data ? `yangilandi ${formatTime(data.generated_at)} · ${data.collect_ms} ms` : ""}
             </span>
-            <label className="inline-flex items-center gap-2 text-[13px] text-gray-700 dark:text-slate-300 select-none cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-[0.8125rem] text-gray-700 dark:text-slate-300 select-none cursor-pointer">
               <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="rounded" />
               Avto ({OVERVIEW_POLL_MS / 1000} s)
             </label>
@@ -734,7 +734,7 @@ export default function ServerMonitorPage() {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setParams(t.key === "overview" ? {} : { tab: t.key }, { replace: true })}
-            className={`px-4 h-10 -mb-px text-[13.5px] font-medium border-b-2 transition-colors ${
+            className={`px-4 h-10 -mb-px text-[0.84375rem] font-medium border-b-2 transition-colors ${
               tab === t.key
                 ? "border-primary-600 text-primary-700 dark:text-primary-300"
                 : "border-transparent text-gray-500 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
@@ -753,7 +753,7 @@ export default function ServerMonitorPage() {
         ) : (
           <>
             {error && (
-              <div className="rounded-xl px-4 py-3 text-[13px] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+              <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
                 {error}
               </div>
             )}

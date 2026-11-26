@@ -243,8 +243,8 @@ export default function DavomatBotsPage() {
   return (
     <div>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="page-header">
+        <div className="min-w-0">
           <h2 className="section-title">Davomat bot foydalanuvchilari</h2>
           <p className="section-subtitle">
             Telegram bot orqali davomat oluvchi foydalanuvchilarni boshqarish
@@ -376,14 +376,14 @@ export default function DavomatBotsPage() {
                       {bot.regions.slice(0, 3).map((r) => (
                         <span
                           key={r.id}
-                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40"
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300 border border-emerald-200/50 dark:border-emerald-800/40"
                         >
                           {r.name}
                         </span>
                       ))}
                       {bot.regions.length > 3 && (
                         <span
-                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[0.6875rem] font-medium bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-slate-300"
                           title={bot.regions
                             .slice(3)
                             .map((r) => r.name)
@@ -557,7 +557,7 @@ export default function DavomatBotsPage() {
                     }))}
                   />
                   {selectedRole && (
-                    <p className="mt-1.5 text-[11px] text-gray-500 dark:text-slate-400">
+                    <p className="mt-1.5 text-[0.6875rem] text-gray-500 dark:text-slate-400">
                       {isSingleRegionRole
                         ? "Bu rolda faqat 1 ta region biriktirilishi mumkin."
                         : "Bu rolda 1 yoki bir nechta region biriktirilishi mumkin."}
@@ -635,7 +635,7 @@ export default function DavomatBotsPage() {
                             <span className="flex-1 text-gray-800 dark:text-slate-200">
                               {r.name}
                             </span>
-                            <span className="text-[11px] text-gray-400 dark:text-slate-500 font-mono">
+                            <span className="text-[0.6875rem] text-gray-400 dark:text-slate-500 font-mono">
                               #{r.number}
                             </span>
                           </label>

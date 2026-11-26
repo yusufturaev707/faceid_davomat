@@ -250,7 +250,7 @@ export default function TestSessionsPage() {
             </svg>
             Filterlar
             {activeFilterCount > 0 && (
-              <span className="inline-flex items-center justify-center w-5 h-5 text-[10px] font-bold bg-primary-500 text-white rounded-full">
+              <span className="inline-flex items-center justify-center w-5 h-5 text-[0.625rem] font-bold bg-primary-500 text-white rounded-full">
                 {activeFilterCount}
               </span>
             )}
@@ -608,7 +608,7 @@ function FilterSelect({
 }) {
   return (
     <div>
-      <label className="block text-[10px] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
+      <label className="block text-[0.625rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-1 font-semibold">
         {label}
       </label>
       <Md3Select

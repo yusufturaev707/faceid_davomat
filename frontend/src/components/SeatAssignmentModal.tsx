@@ -135,7 +135,7 @@ export default function SeatAssignmentModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="seat-dialog-title"
-        className="flex w-full sm:max-w-4xl max-h-[94vh] sm:max-h-[90vh] flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px] bg-white dark:bg-slate-800 shadow-2xl"
+        className="flex w-full sm:max-w-4xl max-h-[94vh] sm:max-h-[90vh] flex-col overflow-hidden rounded-t-[1.75rem] sm:rounded-[1.75rem] bg-white dark:bg-slate-800 shadow-2xl"
       >
         {/* Sarlavha */}
         <div className="flex items-start gap-4 px-6 pt-6 pb-4">
@@ -143,7 +143,7 @@ export default function SeatAssignmentModal({
             <DesktopIcon className="h-6 w-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 id="seat-dialog-title" className="text-[22px] font-semibold leading-tight text-gray-900 dark:text-white">
+            <h3 id="seat-dialog-title" className="text-[1.375rem] font-semibold leading-tight text-gray-900 dark:text-white">
               Kompyuterlarni biriktirish
             </h3>
             <p className="mt-1 text-sm text-gray-500 dark:text-slate-400">
@@ -338,7 +338,7 @@ function SeatReport({ report }: { report: SeatAssignmentResult }) {
           <div key={tile.label} className="surface-tonal px-4 py-3">
             <div className="text-xs font-medium text-gray-500 dark:text-slate-400">{tile.label}</div>
             <div className={`mt-1 text-2xl font-bold tabular-nums ${tile.tone}`}>{fmtNum(tile.value)}</div>
-            <div className="text-[11px] text-gray-400 dark:text-slate-500">{tile.hint}</div>
+            <div className="text-[0.6875rem] text-gray-400 dark:text-slate-500">{tile.hint}</div>
           </div>
         ))}
       </div>
@@ -374,7 +374,7 @@ function SeatReport({ report }: { report: SeatAssignmentResult }) {
       {report.zones.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-gray-200 dark:border-slate-700">
           <div className="max-h-72 overflow-auto">
-            <table className="w-full min-w-[620px] text-sm">
+            <table className="w-full min-w-[38.75rem] text-sm">
               <thead className="sticky top-0 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:bg-slate-700/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3 text-left">Bino</th>

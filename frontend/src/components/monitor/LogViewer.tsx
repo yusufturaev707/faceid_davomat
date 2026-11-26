@@ -128,7 +128,7 @@ export default function LogViewer() {
       <div className="glass-card p-4 space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
           <label className="md:col-span-5 block">
-            <span className="block text-[11.5px] font-medium text-gray-500 dark:text-slate-400 mb-1">Manba</span>
+            <span className="block text-[0.71875rem] font-medium text-gray-500 dark:text-slate-400 mb-1">Manba</span>
             <select
               className="input-field !py-2"
               value={source}
@@ -159,7 +159,7 @@ export default function LogViewer() {
             </select>
           </label>
           <label className="md:col-span-2 block">
-            <span className="block text-[11.5px] font-medium text-gray-500 dark:text-slate-400 mb-1">Daraja</span>
+            <span className="block text-[0.71875rem] font-medium text-gray-500 dark:text-slate-400 mb-1">Daraja</span>
             <select
               className="input-field !py-2"
               value={level}
@@ -171,7 +171,7 @@ export default function LogViewer() {
             </select>
           </label>
           <label className="md:col-span-2 block">
-            <span className="block text-[11.5px] font-medium text-gray-500 dark:text-slate-400 mb-1">Qatorlar</span>
+            <span className="block text-[0.71875rem] font-medium text-gray-500 dark:text-slate-400 mb-1">Qatorlar</span>
             <select
               className="input-field !py-2"
               value={lines}
@@ -191,7 +191,7 @@ export default function LogViewer() {
               setQuery(queryInput.trim());
             }}
           >
-            <span className="block text-[11.5px] font-medium text-gray-500 dark:text-slate-400 mb-1">Qidirish</span>
+            <span className="block text-[0.71875rem] font-medium text-gray-500 dark:text-slate-400 mb-1">Qidirish</span>
             <input
               className="input-field !py-2"
               placeholder="Matn, masalan: 500 yoki Traceback"
@@ -206,11 +206,11 @@ export default function LogViewer() {
           <button type="button" className="btn-secondary !h-9 !px-4" onClick={() => load(false)} disabled={loading}>
             {loading ? "Yuklanmoqda…" : "Yangilash"}
           </button>
-          <label className="inline-flex items-center gap-2 text-[13px] text-gray-700 dark:text-slate-300 px-2 select-none cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[0.8125rem] text-gray-700 dark:text-slate-300 px-2 select-none cursor-pointer">
             <input type="checkbox" checked={live} onChange={(e) => setLive(e.target.checked)} className="rounded" />
             Jonli kuzatish ({LIVE_POLL_MS / 1000} s)
           </label>
-          <label className="inline-flex items-center gap-2 text-[13px] text-gray-700 dark:text-slate-300 px-2 select-none cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-[0.8125rem] text-gray-700 dark:text-slate-300 px-2 select-none cursor-pointer">
             <input type="checkbox" checked={wrap} onChange={(e) => setWrap(e.target.checked)} className="rounded" />
             Qatorni o'rash
           </label>
@@ -230,7 +230,7 @@ export default function LogViewer() {
         </div>
 
         {fileMeta && (
-          <p className="text-[11.5px] text-gray-500 dark:text-slate-400">
+          <p className="text-[0.71875rem] text-gray-500 dark:text-slate-400">
             Hajmi {formatBytes(fileMeta.size)} · oxirgi yozuv {formatTime(data?.modified_at ?? fileMeta.modified_at)}
             {data?.scan_limited && " · filtr bilan faylning oxirgi 32 MB qismi ko'rildi"}
           </p>
@@ -238,17 +238,17 @@ export default function LogViewer() {
       </div>
 
       {error && (
-        <div className="rounded-xl px-4 py-3 text-[13px] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+        <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
         </div>
       )}
       {data?.available === false && (
-        <div className="rounded-xl px-4 py-3 text-[13px] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+        <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
           Bu serverda journalctl yo'q.
         </div>
       )}
       {data?.error && (
-        <div className="rounded-xl px-4 py-3 text-[13px] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+        <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
           journalctl: {data.error}
         </div>
       )}
@@ -256,7 +256,7 @@ export default function LogViewer() {
       <div
         ref={boxRef}
         onScroll={onScroll}
-        className="rounded-2xl bg-slate-950 ring-1 ring-slate-800 h-[60vh] min-h-[320px] overflow-auto p-3 font-mono text-[12px] leading-[1.55]"
+        className="rounded-2xl bg-slate-950 ring-1 ring-slate-800 h-[60vh] min-h-[20rem] overflow-auto p-3 font-mono text-[0.75rem] leading-[1.55]"
       >
         {data && data.lines.length === 0 && !loading ? (
           <p className="text-slate-500 p-2">Mos qator topilmadi.</p>
@@ -271,7 +271,7 @@ export default function LogViewer() {
           ))
         )}
       </div>
-      <p className="text-[11.5px] text-gray-500 dark:text-slate-400">
+      <p className="text-[0.71875rem] text-gray-500 dark:text-slate-400">
         {data ? `${data.lines.length} qator` : ""} · token, parol va API kalitlar server tomonida yashiriladi.
         Loglarni o'qish va yuklab olish audit logga yoziladi.
       </p>

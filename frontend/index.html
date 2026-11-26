@@ -2,10 +2,31 @@
 <html lang="uz">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f4f7fd" />
     <title>FaceID - Rasm Tekshiruv</title>
+    <!--
+      Mavzu, rejim va interfeys o'lchami React yuklanishidan OLDIN qo'llanadi — aks holda
+      qorong'u rejimdagi foydalanuvchi bir lahza oq ekran (FOUC) ko'radi.
+      Kalitlar ThemeContext.tsx bilan bir xil bo'lishi shart.
+    -->
+    <script>
+      (function () {
+        try {
+          var d = document.documentElement;
+          var c = localStorage.getItem("faceid_theme_color");
+          var m = localStorage.getItem("faceid_theme_mode");
+          var s = localStorage.getItem("faceid_ui_scale");
+          d.setAttribute("data-theme", c === "emerald" || c === "violet" ? c : "blue");
+          var dark = m === "dark" || ((!m || m === "system") && matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) d.classList.add("dark");
+          if (s === "compact" || s === "large" || s === "xlarge") d.setAttribute("data-ui-scale", s);
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-gray-50">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

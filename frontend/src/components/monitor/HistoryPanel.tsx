@@ -71,7 +71,7 @@ export default function HistoryPanel() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-gray-500 dark:text-slate-400">
+        <p className="text-[0.78125rem] text-gray-500 dark:text-slate-400">
           Har daqiqada bitta o'lchov (Celery beat → <code>tasks.monitor_sample</code>), 24 soat saqlanadi.
         </p>
         <div className="inline-flex rounded-full bg-gray-100 dark:bg-slate-800 p-1">
@@ -80,7 +80,7 @@ export default function HistoryPanel() {
               key={r.minutes}
               type="button"
               onClick={() => setMinutes(r.minutes)}
-              className={`px-4 h-8 rounded-full text-[12.5px] font-medium transition-colors ${
+              className={`px-4 h-8 rounded-full text-[0.78125rem] font-medium transition-colors ${
                 minutes === r.minutes
                   ? "bg-white dark:bg-slate-700 text-gray-900 dark:text-white shadow-sm"
                   : "text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white"
@@ -93,12 +93,12 @@ export default function HistoryPanel() {
       </div>
 
       {error && (
-        <div className="rounded-xl px-4 py-3 text-[13px] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+        <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300">
           {error}
         </div>
       )}
       {!loading && !error && points.length === 0 && (
-        <div className="rounded-xl px-4 py-3 text-[13px] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+        <div className="rounded-xl px-4 py-3 text-[0.8125rem] bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
           Tarix hali yo'q. Celery beat va storage worker ishlayotganini tekshiring — birinchi nuqta
           bir daqiqada paydo bo'ladi.
         </div>

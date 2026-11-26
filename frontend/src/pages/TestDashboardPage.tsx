@@ -208,7 +208,7 @@ export default function TestDashboardPage() {
         </div>
         <button
           onClick={() => navigate("/test-sessions")}
-          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-[12.5px] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 ring-1 ring-primary-200/60 dark:ring-primary-700/50 transition-colors self-start sm:self-auto shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-[0.78125rem] font-semibold text-primary-700 dark:text-primary-300 bg-primary-50 hover:bg-primary-100 dark:bg-primary-900/30 dark:hover:bg-primary-900/50 ring-1 ring-primary-200/60 dark:ring-primary-700/50 transition-colors self-start sm:self-auto shrink-0"
         >
           <ListIcon className="w-4 h-4" />
           <span>Sessiyalar</span>
@@ -263,11 +263,11 @@ export default function TestDashboardPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
               </span>
-              <h3 className="text-[14px] font-bold text-emerald-800 dark:text-emerald-200 leading-tight">
+              <h3 className="text-[0.875rem] font-bold text-emerald-800 dark:text-emerald-200 leading-tight">
                 Jonli (tayyor) sessiyalar
               </h3>
             </div>
-            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0">
+            <span className="text-[0.6875rem] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300 shrink-0">
               {readySessions.length} ta faol
             </span>
           </div>
@@ -279,16 +279,16 @@ export default function TestDashboardPage() {
                 className="cursor-pointer rounded-xl bg-white/70 dark:bg-slate-800/50 ring-1 ring-emerald-100 dark:ring-slate-700/50 p-3 hover:ring-emerald-300 dark:hover:ring-emerald-700 hover:shadow-md transition-all duration-200"
               >
                 <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                  <p className="text-[0.8125rem] font-semibold text-gray-900 dark:text-white truncate">
                     {s.name}
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[0.6875rem] font-bold tabular-nums text-emerald-700 dark:text-emerald-300 shrink-0">
                     <UsersIcon className="w-3.5 h-3.5" />
                     {s.count_total_student.toLocaleString("uz-UZ")}
                   </span>
                 </div>
                 <LiveProgress />
-                <div className="flex items-center justify-between mt-2 text-[11px] text-gray-500 dark:text-slate-400 gap-2">
+                <div className="flex items-center justify-between mt-2 text-[0.6875rem] text-gray-500 dark:text-slate-400 gap-2">
                   <span className="truncate">{s.test?.name || "—"}</span>
                   <span className="shrink-0 font-medium text-emerald-600 dark:text-emerald-400">
                     {s.smenas.length} smena
@@ -315,10 +315,10 @@ export default function TestDashboardPage() {
                 return (
                   <div key={g.name}>
                     <div className="flex items-center justify-between mb-1 gap-2">
-                      <span className="text-[13px] text-gray-600 dark:text-slate-300 truncate">
+                      <span className="text-[0.8125rem] text-gray-600 dark:text-slate-300 truncate">
                         {g.name}
                       </span>
-                      <span className="text-[12px] shrink-0 tabular-nums text-gray-500 dark:text-slate-400">
+                      <span className="text-[0.75rem] shrink-0 tabular-nums text-gray-500 dark:text-slate-400">
                         <span className="font-bold text-gray-900 dark:text-white">
                           {g.students.toLocaleString("uz-UZ")}
                         </span>{" "}
@@ -358,17 +358,17 @@ export default function TestDashboardPage() {
                   className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/40 cursor-pointer transition-colors ring-1 ring-transparent hover:ring-gray-100 dark:hover:ring-slate-700/60"
                 >
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-gray-900 dark:text-white truncate">
+                    <p className="text-[0.8125rem] font-semibold text-gray-900 dark:text-white truncate">
                       {s.name}
                     </p>
-                    <p className="text-[11px] text-gray-400 dark:text-slate-500 truncate">
+                    <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500 truncate">
                       {s.test?.name || "—"} · {s.smenas.length} smena ·{" "}
                       {s.count_total_student.toLocaleString("uz-UZ")} talabgor
                     </p>
                   </div>
                   <div className="text-right shrink-0">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[0.65625rem] font-semibold ${
                         STATE_BAR[s.test_state?.key ?? 0]
                           ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
                           : "bg-gray-100 text-gray-600 dark:bg-slate-700/50 dark:text-slate-300"
@@ -379,7 +379,7 @@ export default function TestDashboardPage() {
                       />
                       {s.test_state?.name || "—"}
                     </span>
-                    <p className="text-[11px] text-gray-400 dark:text-slate-500 mt-1 tabular-nums">
+                    <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500 mt-1 tabular-nums">
                       {s.start_date}
                     </p>
                   </div>
@@ -398,21 +398,21 @@ export default function TestDashboardPage() {
         action={
           <button
             onClick={() => navigate("/test-sessions")}
-            className="text-[12px] text-primary-600 dark:text-primary-400 hover:underline font-semibold"
+            className="text-[0.75rem] text-primary-600 dark:text-primary-400 hover:underline font-semibold"
           >
             Barchasini ko'rish →
           </button>
         }
       >
         <div className="overflow-x-auto -mx-1">
-          <table className="w-full min-w-[640px]">
+          <table className="w-full min-w-[40rem]">
             <thead>
               <tr className="border-b border-gray-100 dark:border-slate-700/60">
                 {["#", "Nomi", "Test", "Holat", "Talabgor", "Smena", "Sana"].map(
                   (h) => (
                     <th
                       key={h}
-                      className={`px-3 py-2 text-[11px] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide ${
+                      className={`px-3 py-2 text-[0.6875rem] font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wide ${
                         h === "Talabgor" || h === "Smena"
                           ? "text-right"
                           : "text-left"
@@ -431,30 +431,30 @@ export default function TestDashboardPage() {
                   onClick={() => navigate("/test-sessions")}
                   className="border-b border-gray-50 dark:border-slate-700/40 hover:bg-gray-50/60 dark:hover:bg-slate-700/30 transition-colors cursor-pointer"
                 >
-                  <td className="px-3 py-3 text-[13px] text-gray-500 dark:text-slate-400 tabular-nums">
+                  <td className="px-3 py-3 text-[0.8125rem] text-gray-500 dark:text-slate-400 tabular-nums">
                     {s.number}
                   </td>
-                  <td className="px-3 py-3 text-[13px] font-medium text-gray-900 dark:text-white max-w-[200px] truncate">
+                  <td className="px-3 py-3 text-[0.8125rem] font-medium text-gray-900 dark:text-white max-w-[12.5rem] truncate">
                     {s.name}
                   </td>
-                  <td className="px-3 py-3 text-[13px] text-gray-600 dark:text-slate-300 max-w-[160px] truncate">
+                  <td className="px-3 py-3 text-[0.8125rem] text-gray-600 dark:text-slate-300 max-w-[10rem] truncate">
                     {s.test?.name || "—"}
                   </td>
                   <td className="px-3 py-3">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 dark:bg-slate-700/50 dark:text-slate-200">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[0.6875rem] font-semibold bg-gray-100 text-gray-700 dark:bg-slate-700/50 dark:text-slate-200">
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${stateTone(s.test_state?.key).dot}`}
                       />
                       {s.test_state?.name || "—"}
                     </span>
                   </td>
-                  <td className="px-3 py-3 text-[13px] font-semibold text-gray-900 dark:text-white text-right tabular-nums">
+                  <td className="px-3 py-3 text-[0.8125rem] font-semibold text-gray-900 dark:text-white text-right tabular-nums">
                     {s.count_total_student.toLocaleString("uz-UZ")}
                   </td>
-                  <td className="px-3 py-3 text-[13px] text-gray-600 dark:text-slate-300 text-right tabular-nums">
+                  <td className="px-3 py-3 text-[0.8125rem] text-gray-600 dark:text-slate-300 text-right tabular-nums">
                     {s.smenas.length}
                   </td>
-                  <td className="px-3 py-3 text-[11px] text-gray-500 dark:text-slate-400 whitespace-nowrap">
+                  <td className="px-3 py-3 text-[0.6875rem] text-gray-500 dark:text-slate-400 whitespace-nowrap">
                     {s.start_date} — {s.finish_date}
                   </td>
                 </tr>
@@ -511,11 +511,11 @@ function StatCard({
       >
         {value.toLocaleString("uz-UZ")}
       </p>
-      <p className="relative mt-1.5 text-[12px] font-semibold text-gray-600 dark:text-slate-300 leading-tight">
+      <p className="relative mt-1.5 text-[0.75rem] font-semibold text-gray-600 dark:text-slate-300 leading-tight">
         {title}
       </p>
       {sub && (
-        <p className="relative mt-1 text-[11px] text-gray-400 dark:text-slate-500 truncate">
+        <p className="relative mt-1 text-[0.6875rem] text-gray-400 dark:text-slate-500 truncate">
           {sub}
         </p>
       )}
@@ -538,11 +538,11 @@ function SectionCard({
     <div className="glass-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="min-w-0">
-          <h3 className="text-[14px] font-bold text-gray-800 dark:text-slate-100 leading-tight">
+          <h3 className="text-[0.875rem] font-bold text-gray-800 dark:text-slate-100 leading-tight">
             {title}
           </h3>
           {subtitle && (
-            <p className="text-[11.5px] text-gray-400 dark:text-slate-500 mt-0.5">
+            <p className="text-[0.71875rem] text-gray-400 dark:text-slate-500 mt-0.5">
               {subtitle}
             </p>
           )}
