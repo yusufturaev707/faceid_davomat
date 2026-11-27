@@ -1169,6 +1169,18 @@ export interface MonitorProcessGroup {
   started_at: string | null;
 }
 
+export interface MonitorPressureWindow {
+  avg10: number;
+  avg60: number;
+  avg300: number;
+}
+
+/** `/proc/pressure/memory`: `some` — kamida bitta jarayon kutgan, `full` — hammasi. */
+export interface MonitorPressure {
+  some: MonitorPressureWindow;
+  full?: MonitorPressureWindow;
+}
+
 export interface MonitorDisk {
   device: string;
   mountpoint: string;
@@ -1212,6 +1224,11 @@ export interface MonitorSystem {
     swap_total: number;
     swap_used: number;
     swap_percent: number;
+    /** Swap'dan o'qish / unga yozish tezligi (bayt/s); Linux'dan boshqa tizimda 0. */
+    swap_in_per_sec: number | null;
+    swap_out_per_sec: number | null;
+    /** Linux PSI: jarayonlar RAM kutib to'xtagan vaqt ulushi (%); yo'q bo'lsa null. */
+    pressure: MonitorPressure | null;
   };
   disks: MonitorDisk[];
   network: {

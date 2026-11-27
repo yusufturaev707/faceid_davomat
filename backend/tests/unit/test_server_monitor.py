@@ -266,6 +266,69 @@ def test_alerts_problems_sorted_by_severity():
     assert not any("statistic" in a["message"] for a in alerts)
 
 
+# --- xotira: swap foizi emas, haqiqiy bosim ------------------------------------
+
+
+def _psi(some60=0.0, full60=0.0):
+    return {
+        "some": {"avg10": some60, "avg60": some60, "avg300": some60},
+        "full": {"avg10": full60, "avg60": full60, "avg300": full60},
+    }
+
+
+def _memory_alerts(**mem):
+    data = _healthy()
+    data["system"]["memory"].update(mem)
+    return [a for a in mon.build_alerts(data) if a["source"] == "memory"]
+
+
+def test_read_memory_pressure(tmp_path):
+    f = tmp_path / "memory"
+    f.write_text(
+        "some avg10=1.50 avg60=6.25 avg300=0.10 total=13870939\n"
+        "full avg10=0.00 avg60=0.75 avg300=0.00 total=10715144\n"
+    )
+    assert mon.read_memory_pressure(f) == {
+        "some": {"avg10": 1.5, "avg60": 6.25, "avg300": 0.1},
+        "full": {"avg10": 0.0, "avg60": 0.75, "avg300": 0.0},
+    }
+    assert mon.read_memory_pressure(tmp_path / "yoq") is None  # Linux emas / eski yadro
+
+
+def test_full_swap_with_free_ram_is_not_an_alert():
+    # Prod'dagi aynan holat: 39 GB RAM, 18 GB bo'sh, 974 MB swap 85% band,
+    # si/so = 0, PSI = 0 — eski "RAM yetmayapti" yolg'on ogohlantirishi.
+    assert _memory_alerts(percent=51, swap_total=974 * 2**20, swap_percent=85,
+                          swap_in_per_sec=0.0, pressure=_psi()) == []
+
+
+@pytest.mark.parametrize(
+    ("some60", "full60", "level"),
+    [(4.9, 0.0, None), (5.0, 0.0, "warning"), (25.0, 0.0, "critical"), (6.0, 5.0, "critical")],
+)
+def test_memory_pressure_levels(some60, full60, level):
+    alerts = _memory_alerts(pressure=_psi(some60, full60))
+    assert [a["level"] for a in alerts] == ([level] if level else [])
+    if level:
+        assert "Xotira bosimi" in alerts[0]["message"]
+
+
+def test_swap_in_rate_is_fallback_only_without_psi():
+    busy = 5 * 2**20
+    assert [a["level"] for a in _memory_alerts(pressure=None, swap_in_per_sec=busy)] == ["warning"]
+    assert _memory_alerts(pressure=None, swap_in_per_sec=busy / 10) == []
+    # PSI bor bo'lsa, u hal qiladi: swap'dan o'qish jarayonlarni to'xtatmayapti.
+    assert _memory_alerts(pressure=_psi(), swap_in_per_sec=busy) == []
+
+
+def test_ram_and_swap_both_full_is_one_critical():
+    alerts = _memory_alerts(percent=92, swap_total=2**30, swap_percent=95, pressure=_psi())
+    assert [(a["level"], "OOM" in a["message"]) for a in alerts] == [("critical", True)]
+    # Swap to'la, RAM hali yetarli — OOM xavfi yo'q, faqat oddiy RAM ogohlantirishi.
+    alerts = _memory_alerts(percent=86, swap_total=2**30, swap_percent=80, pressure=_psi())
+    assert [(a["level"], a["message"]) for a in alerts] == [("warning", "RAM band 86% — yuqori")]
+
+
 def test_alerts_down_dependencies():
     data = _healthy()
     data["database"] = {"ok": False}

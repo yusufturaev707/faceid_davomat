@@ -15,6 +15,7 @@ import {
 } from "../components/monitor/format";
 import type {
   MonitorAlert,
+  MonitorPressure,
   MonitorProcess,
   MonitorSection,
   MonitorUnit,
@@ -48,8 +49,19 @@ const TONE_BAR: Record<Tone, string> = {
   muted: "bg-gray-300 dark:bg-slate-600",
 };
 
-function Meter({ label, pct, detail }: { label: string; pct: number | null; detail?: string }) {
-  const tone = pctTone(pct);
+function Meter({
+  label,
+  pct,
+  detail,
+  tone: toneOverride,
+}: {
+  label: string;
+  pct: number | null;
+  detail?: string;
+  /** Foizdan boshqa narsaga bog'liq rang (masalan, swap — RAM holatiga qarab). */
+  tone?: Tone;
+}) {
+  const tone = toneOverride ?? pctTone(pct);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-[0.78125rem]">
@@ -140,6 +152,32 @@ function Stat({ label, value, hint }: { label: string; value: React.ReactNode; h
 
 const th = "px-3 py-2 text-left text-[0.6875rem] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400";
 const td = "px-3 py-2 text-[0.78125rem] text-gray-800 dark:text-slate-200 tabular-nums";
+
+// Chegaralar backend `server_monitor._memory_alerts` bilan bir xil.
+const PSI_SOME_WARN = 5;
+const PSI_SOME_CRIT = 25;
+const PSI_FULL_CRIT = 5;
+const SWAP_FULL_PCT = 90;
+const RAM_WARN_PCT = 85;
+
+/** PSI (oxirgi 60 s): jarayonlar RAM kutgan vaqt ulushi. */
+function pressureTone(p: MonitorPressure): Tone {
+  const some = p.some.avg60;
+  const full = p.full?.avg60 ?? 0;
+  if (full >= PSI_FULL_CRIT || some >= PSI_SOME_CRIT) return "crit";
+  if (some >= PSI_SOME_WARN) return "warn";
+  return "ok";
+}
+
+/**
+ * Swap to'lgani yolg'iz o'zi xavf emas — Linux RAM bo'sh bo'lsa ham eski
+ * sahifalarni swap'ga chiqaradi. Qizil faqat RAM ham tugayotganda (OOM yaqin).
+ */
+function swapTone(m: { swap_total: number; swap_percent: number; percent: number }): Tone {
+  if (!m.swap_total) return "muted";
+  if (m.percent >= RAM_WARN_PCT) return m.swap_percent >= SWAP_FULL_PCT ? "crit" : pctTone(m.swap_percent);
+  return "ok";
+}
 
 function unitStatus(u: MonitorUnit): { tone: Tone; label: string } {
   if (u.load_state === "not-found") return { tone: "muted", label: "o'rnatilmagan" };
@@ -255,12 +293,31 @@ function Overview({ data }: { data: ServerOverview }) {
               <Meter
                 label="Swap"
                 pct={system.memory.swap_total ? system.memory.swap_percent : null}
+                tone={swapTone(system.memory)}
                 detail={
                   system.memory.swap_total
                     ? `${formatBytes(system.memory.swap_used)} / ${formatBytes(system.memory.swap_total)}`
                     : "Swap yo'q"
                 }
               />
+              {system.memory.pressure && (
+                <KV
+                  k="Xotira bosimi (1 daq)"
+                  v={
+                    <span title="Oxirgi 60 s ichida jarayonlar RAM kutib to'xtagan vaqt ulushi (Linux PSI). 0% — bosim yo'q; RAM yetmasa o'sadi.">
+                      <Status tone={pressureTone(system.memory.pressure)}>
+                        {system.memory.pressure.some.avg60.toFixed(1)}%
+                      </Status>
+                    </span>
+                  }
+                />
+              )}
+              {system.memory.swap_total > 0 && (
+                <KV
+                  k="Swap faolligi"
+                  v={`o'qish ${formatRate(system.memory.swap_in_per_sec)} · yozish ${formatRate(system.memory.swap_out_per_sec)}`}
+                />
+              )}
               {system.memory.cached > 0 && <KV k="Kesh (cached)" v={formatBytes(system.memory.cached)} />}
             </div>
           ) : (

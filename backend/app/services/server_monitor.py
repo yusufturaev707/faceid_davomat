@@ -67,6 +67,21 @@ _TOP_PROCESSES = 12
 _WARN_PCT = 85
 _CRIT_PCT = 95
 
+# Xotira bosimi — Linux PSI (`/proc/pressure/memory`, yadro 4.20+): oxirgi
+# 60 s ichida jarayonlar RAM kutib to'xtab turgan vaqt ulushi (%). `some` —
+# kamida bittasi kutgan, `full` — hammasi birdan (tizim amalda to'xtagan).
+# Swap foizidan farqli o'laroq, bu RAM haqiqatan yetmayotganini o'lchaydi.
+_PSI_MEMORY = Path("/proc/pressure/memory")
+_PSI_SOME_WARN = 5.0
+_PSI_SOME_CRIT = 25.0
+_PSI_FULL_CRIT = 5.0
+# PSI yo'q tizimda (eski yadro) — swap'dan o'qish tezligi: jarayon kerakli
+# sahifasini diskdan kutmoqda. Swap'ga YOZISH (chiqarish) esa yadroning fon
+# ishi — RAM bo'sh paytda ham bo'ladi, bosim belgisi emas.
+_SWAP_IN_WARN_BYTES = 1024 * 1024  # 1 MiB/s
+# Swap to'lishi faqat RAM ham tugayotganda xavfli (OOM yaqin).
+_SWAP_FULL_PCT = 90
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -224,6 +239,29 @@ def _disks() -> list[dict]:
     return parts
 
 
+def read_memory_pressure(path: Path = _PSI_MEMORY) -> dict | None:
+    """`/proc/pressure/memory` → `{"some": {"avg10", "avg60", "avg300"}, "full": {...}}`.
+
+    Fayl ko'rinishi:
+        some avg10=0.00 avg60=0.00 avg300=0.00 total=13870939
+        full avg10=0.00 avg60=0.00 avg300=0.00 total=10715144
+    Linux bo'lmasa, yadro eski yoki PSI o'chiq bo'lsa — None.
+    """
+    try:
+        raw = path.read_text()
+    except OSError:
+        return None
+    out: dict[str, dict[str, float]] = {}
+    for line in raw.splitlines():
+        kind, _, rest = line.partition(" ")
+        fields = dict(f.split("=", 1) for f in rest.split() if "=" in f)
+        try:
+            out[kind] = {k: float(fields[k]) for k in ("avg10", "avg60", "avg300")}
+        except (KeyError, ValueError):
+            continue
+    return out if "some" in out else None
+
+
 def collect_system() -> dict:
     """CPU/RAM/disk/tarmoq + FaceID jarayon guruhlari va eng og'ir jarayonlar.
 
@@ -239,11 +277,13 @@ def collect_system() -> dict:
             pass
     net0 = psutil.net_io_counters()
     disk0 = psutil.disk_io_counters()
+    sw0 = psutil.swap_memory()
     t0 = time.monotonic()
     per_cpu = psutil.cpu_percent(interval=_CPU_SAMPLE_SECONDS, percpu=True)
     elapsed = max(time.monotonic() - t0, 1e-3)
     net1 = psutil.net_io_counters()
     disk1 = psutil.disk_io_counters()
+    sw = psutil.swap_memory()
 
     total_mem = psutil.virtual_memory().total
     groups: dict[str, dict] = {}
@@ -294,7 +334,6 @@ def collect_system() -> dict:
     top_mem = sorted(rows, key=lambda r: r["rss"], reverse=True)[:_TOP_PROCESSES]
 
     vm = psutil.virtual_memory()
-    sw = psutil.swap_memory()
     try:
         load1, load5, load15 = psutil.getloadavg()
     except (AttributeError, OSError):
@@ -344,6 +383,11 @@ def collect_system() -> dict:
             "swap_total": sw.total,
             "swap_used": sw.used,
             "swap_percent": sw.percent,
+            # `sin`/`sout` — yuklanishdan beri swap'dan o'qilgan/yozilgan bayt
+            # (Linux; boshqa tizimda 0). Tezlik CPU o'lchovi oralig'ida.
+            "swap_in_per_sec": _rate(sw0, sw, "sin"),
+            "swap_out_per_sec": _rate(sw0, sw, "sout"),
+            "pressure": read_memory_pressure(),
         },
         "disks": _disks(),
         "network": {
@@ -760,17 +804,73 @@ def _pct_alert(alerts: list, value: float | None, source: str, label: str) -> No
         alerts.append(_alert("warning", source, f"{label} {value:.0f}% — yuqori"))
 
 
+def _memory_alerts(alerts: list, mem: dict) -> None:
+    """RAM yetishmasligi — haqiqiy bosim bo'yicha, swap foizi bo'yicha EMAS.
+
+    Swap foizi yolg'iz o'zi hech narsani bildirmaydi: Linux RAM bo'sh bo'lsa
+    ham uzoq ishlatilmagan sahifalarni swap'ga chiqaradi va ular u yerda
+    qolaveradi. Kichik swap'da (39 GB RAM'ga 1 GB) bu doim "85% band"
+    ko'rinardi, holbuki bo'sh RAM 18 GB, si/so = 0, PSI = 0 edi.
+
+    Haqiqiy belgilar: jarayonlar RAM kutib to'xtashi (PSI), PSI bo'lmasa —
+    swap'dan faol o'qish; va swap ham, RAM ham tugayotgani (OOM yaqin).
+    """
+    swap_pct = mem.get("swap_percent") or 0
+    if mem.get("swap_total") and swap_pct >= _SWAP_FULL_PCT and mem["percent"] >= _WARN_PCT:
+        alerts.append(
+            _alert(
+                "critical",
+                "memory",
+                f"RAM {mem['percent']:.0f}% va swap {swap_pct:.0f}% band — "
+                "xotira tugayapti, OOM jarayonlarni o'ldirishi mumkin",
+            )
+        )
+    else:
+        _pct_alert(alerts, mem["percent"], "memory", "RAM band")
+
+    psi = mem.get("pressure")
+    if psi:
+        some = (psi.get("some") or {}).get("avg60") or 0.0
+        full = (psi.get("full") or {}).get("avg60") or 0.0
+        if full >= _PSI_FULL_CRIT or some >= _PSI_SOME_CRIT:
+            alerts.append(
+                _alert(
+                    "critical",
+                    "memory",
+                    f"Xotira bosimi juda yuqori (oxirgi 1 daq): {some:.0f}% vaqt jarayonlar "
+                    f"RAM kutmoqda, {full:.0f}% vaqt hammasi to'xtagan — RAM yetmayapti",
+                )
+            )
+        elif some >= _PSI_SOME_WARN:
+            alerts.append(
+                _alert(
+                    "warning",
+                    "memory",
+                    f"Xotira bosimi (oxirgi 1 daq): {some:.1f}% vaqt jarayonlar RAM "
+                    "kutmoqda — RAM yetmay boshladi",
+                )
+            )
+        return
+
+    swap_in = mem.get("swap_in_per_sec")
+    if swap_in is not None and swap_in >= _SWAP_IN_WARN_BYTES:
+        alerts.append(
+            _alert(
+                "warning",
+                "memory",
+                f"Swap'dan faol o'qilmoqda ({swap_in / 2**20:.1f} MB/s) — RAM yetmayapti, "
+                "jarayonlar diskni kutib sekinlashgan",
+            )
+        )
+
+
 def build_alerts(data: dict) -> list[dict]:
     alerts: list[dict] = []
     system = data.get("system") or {}
     if system.get("ok"):
         cpu, mem = system["cpu"], system["memory"]
         _pct_alert(alerts, cpu["percent"], "cpu", "CPU yuklamasi")
-        _pct_alert(alerts, mem["percent"], "memory", "RAM band")
-        if mem["swap_total"] and mem["swap_percent"] >= 50:
-            alerts.append(
-                _alert("warning", "memory", f"Swap {mem['swap_percent']:.0f}% band — RAM yetmayapti")
-            )
+        _memory_alerts(alerts, mem)
         if cpu["cores_logical"] and cpu["load_5"] > cpu["cores_logical"] * 1.5:
             alerts.append(
                 _alert(
