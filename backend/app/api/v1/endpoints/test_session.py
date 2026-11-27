@@ -47,7 +47,11 @@ from app.schemas.student import (
     PassportUpdateResult,
     StudentResponse,
 )
-from app.services.egov_psn_client import EgovAuthError, EgovNotConfigured
+from app.services.egov_psn_client import (
+    EgovAuthError,
+    EgovNotConfigured,
+    EgovUnreachable,
+)
 from app.services.passport_updater import (
     parse_passport_excel,
     update_session_passport_images,
@@ -1067,6 +1071,10 @@ def update_passports_psn(
     except EgovAuthError as exc:
         raise HTTPException(
             status_code=502, detail=f"PSN tokenini olib bo'lmadi: {exc}"
+        ) from exc
+    except EgovUnreachable as exc:
+        raise HTTPException(
+            status_code=502, detail=f"PSN API ga ulanib bo'lmadi: {exc}"
         ) from exc
 
 

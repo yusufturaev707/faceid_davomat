@@ -1,4 +1,4 @@
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE_SECRETS: set[str] = {
@@ -186,9 +186,13 @@ class Settings(BaseSettings):
     API_GET_TOKEN_EGOV: str = ""
     API_PSN_EGOV: str = ""
     # Token endpointi klient autentifikatsiyasini talab qiladi — qiymat
-    # `Authorization` headeriga o'zgartirishsiz qo'yiladi (e-gov bergan holicha).
-    # Bo'sh bo'lsa endpoint 401 `invalid_client` qaytaradi.
-    API_AUTH_TOKEN_EGOV: str = ""
+    # `Authorization: Basic <qiymat>` bo'lib ketadi (e-gov bergan base64 holicha).
+    # Bo'sh bo'lsa endpoint 401 `invalid_client` qaytaradi. `.env.example` da
+    # uzoq vaqt `API_AUTH_TOKEN` deb yozilgan edi — eski nom ham qabul qilinadi.
+    API_AUTH_TOKEN_EGOV: str = Field(
+        default="",
+        validation_alias=AliasChoices("API_AUTH_TOKEN_EGOV", "API_AUTH_TOKEN"),
+    )
 
     # Statistika bot — tashqi statistika API (qabul ko'rsatkichlari).
     # Bot endi to'g'ridan-to'g'ri emas, shu backend orqali oladi.
