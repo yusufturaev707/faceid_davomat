@@ -990,6 +990,16 @@ export interface GenderReportColumn {
   label: string; // "12-oktabr 1-smena"
 }
 
+export interface GenderReportZoneRow {
+  zone_id: number;
+  zone_name: string;
+  zone_number: number;
+  cells: [number, number][]; // columns tartibida [erkak, ayol]
+  male: number;
+  female: number;
+  unknown: number;
+}
+
 export interface GenderReportRow {
   region_id: number;
   region_name: string;
@@ -997,6 +1007,9 @@ export interface GenderReportRow {
   male: number;
   female: number;
   unknown: number;
+  zone_count: number; // filtr natijasida talabgori bor binolar soni
+  /** Binolar kesimi — faqat 2 va undan ko'p binoli viloyatda, aks holda []. */
+  zones: GenderReportZoneRow[];
 }
 
 export interface GenderReport {

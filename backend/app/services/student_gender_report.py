@@ -12,6 +12,13 @@ soni farqi shu bilan tushuntiriladi.
 
 Filtrlar `GET /students` bilan bir xil (`_student_filter_conditions`), shuning
 uchun hisobot jadvalda ko'rinayotgan filtr natijasiga mos keladi.
+
+Binolar kesimi: so'rov bino (`zone_id`) darajasida guruhlanadi, viloyat qatori
+uning binolari yig'indisi. Filtr natijasida viloyatda kamida
+`MIN_ZONES_FOR_BREAKDOWN` ta bino bo'lsa, `zones` da har bino alohida qaytadi
+(bitta binoli viloyatda bino qatori viloyat qatorining aynan nusxasi bo'lardi).
+Har talabgor qatori bitta binoda, shuning uchun binolar yig'indisi viloyat
+sonining o'zi — ikki marta sanalmaydi.
 """
 
 from __future__ import annotations
@@ -45,6 +52,9 @@ _MONTHS_UZ = (
 )
 GENDER_LABELS = {MALE: "Erkak", FEMALE: "Ayol"}
 
+# Viloyatda shuncha va undan ko'p bino bo'lsa — binolar kesimi qaytadi.
+MIN_ZONES_FOR_BREAKDOWN = 2
+
 
 def format_day_uz(d: date, with_year: bool = False) -> str:
     """`12-oktabr` (yoki oraliq bir necha yilga tushsa `12-oktabr 2026`)."""
@@ -67,6 +77,18 @@ class GenderReportColumn:
 
 
 @dataclass
+class GenderReportZoneRow:
+    zone_id: int
+    zone_name: str
+    zone_number: int
+    # columns tartibida: [[erkak, ayol], ...]
+    cells: list[list[int]]
+    male: int = 0
+    female: int = 0
+    unknown: int = 0
+
+
+@dataclass
 class GenderReportRow:
     region_id: int
     region_name: str
@@ -75,6 +97,11 @@ class GenderReportRow:
     male: int = 0
     female: int = 0
     unknown: int = 0
+    # Filtr natijasida talabgori bor binolar soni.
+    zone_count: int = 0
+    # Binolar kesimi — faqat zone_count >= MIN_ZONES_FOR_BREAKDOWN bo'lsa,
+    # aks holda bo'sh. Tartib: `zones.number`, keyin nomi.
+    zones: list[GenderReportZoneRow] = field(default_factory=list)
 
 
 @dataclass
@@ -129,6 +156,9 @@ def collect_gender_report(
             Region.id.label("region_id"),
             Region.name.label("region_name"),
             Region.number.label("region_number"),
+            Zone.id.label("zone_id"),
+            Zone.name.label("zone_name"),
+            Zone.number.label("zone_number"),
             Student.e_date.label("e_date"),
             Smena.number.label("smena_number"),
             Smena.name.label("smena_name"),
@@ -148,24 +178,19 @@ def collect_gender_report(
         inner = inner.where(cond)
     sub = inner.subquery()
 
-    stmt = select(
+    group_cols = (
         sub.c.region_id,
         sub.c.region_name,
         sub.c.region_number,
-        sub.c.e_date,
-        sub.c.smena_number,
-        sub.c.smena_name,
-        sub.c.g,
-        func.count(func.distinct(sub.c.sid)),
-    ).group_by(
-        sub.c.region_id,
-        sub.c.region_name,
-        sub.c.region_number,
+        sub.c.zone_id,
+        sub.c.zone_name,
+        sub.c.zone_number,
         sub.c.e_date,
         sub.c.smena_number,
         sub.c.smena_name,
         sub.c.g,
     )
+    stmt = select(*group_cols, func.count(func.distinct(sub.c.sid))).group_by(*group_cols)
     rows = db.execute(stmt).all()
 
     report = GenderReport(
@@ -180,14 +205,21 @@ def collect_gender_report(
     # Ustunlar: (sana, smena raqami) bo'yicha tartiblangan.
     col_keys: dict[tuple[date, int], str] = {}
     regions: dict[int, tuple[int, str]] = {}
+    # zone_id → (region_id, zone.number, zone.name)
+    zones: dict[int, tuple[int, int, str]] = {}
+    # (zone_id, sana, smena raqami, jins) → son
     counts: dict[tuple[int, date, int, int], int] = {}
-    for region_id, region_name, region_number, e_date, sm_num, sm_name, g, cnt in rows:
+    for (
+        region_id, region_name, region_number, zone_id, zone_name, zone_number,
+        e_date, sm_num, sm_name, g, cnt,
+    ) in rows:
         day = e_date if isinstance(e_date, date) else date.fromisoformat(str(e_date))
         sm_num = int(sm_num or 0)
         g = int(g or 0)
         col_keys.setdefault((day, sm_num), sm_name or "")
         regions[int(region_id)] = (int(region_number or 0), region_name or "")
-        key = (int(region_id), day, sm_num, g)
+        zones[int(zone_id)] = (int(region_id), int(zone_number or 0), zone_name or "")
+        key = (int(zone_id), day, sm_num, g)
         counts[key] = counts.get(key, 0) + int(cnt)
 
     with_year = date_from.year != date_to.year
@@ -203,15 +235,40 @@ def collect_gender_report(
     ]
     report.totals = [[0, 0] for _ in ordered_cols]
 
+    zones_by_region: dict[int, list[GenderReportZoneRow]] = {}
+    for zone_id, (region_id, zone_number, zone_name) in zones.items():
+        zr = GenderReportZoneRow(
+            zone_id=zone_id, zone_name=zone_name, zone_number=zone_number, cells=[]
+        )
+        for day, sm_num in ordered_cols:
+            m = counts.get((zone_id, day, sm_num, MALE), 0)
+            f = counts.get((zone_id, day, sm_num, FEMALE), 0)
+            zr.unknown += counts.get((zone_id, day, sm_num, UNKNOWN), 0)
+            zr.cells.append([m, f])
+            zr.male += m
+            zr.female += f
+        zones_by_region.setdefault(region_id, []).append(zr)
+
+    def _zone_order(z: GenderReportZoneRow) -> tuple:
+        # Raqamsiz (0) binolar oxirida.
+        return (z.zone_number <= 0, z.zone_number, z.zone_name, z.zone_id)
+
     for region_id, (_, region_name) in sorted(regions.items(), key=lambda kv: (kv[1][0], kv[1][1])):
-        row = GenderReportRow(region_id=region_id, region_name=region_name, cells=[])
-        for idx, (day, sm_num) in enumerate(ordered_cols):
-            m = counts.get((region_id, day, sm_num, MALE), 0)
-            f = counts.get((region_id, day, sm_num, FEMALE), 0)
-            row.unknown += counts.get((region_id, day, sm_num, UNKNOWN), 0)
-            row.cells.append([m, f])
-            row.male += m
-            row.female += f
+        members = sorted(zones_by_region[region_id], key=_zone_order)
+        row = GenderReportRow(
+            region_id=region_id,
+            region_name=region_name,
+            cells=[
+                [sum(z.cells[idx][0] for z in members), sum(z.cells[idx][1] for z in members)]
+                for idx in range(len(ordered_cols))
+            ],
+            male=sum(z.male for z in members),
+            female=sum(z.female for z in members),
+            unknown=sum(z.unknown for z in members),
+            zone_count=len(members),
+            zones=members if len(members) >= MIN_ZONES_FOR_BREAKDOWN else [],
+        )
+        for idx, (m, f) in enumerate(row.cells):
             report.totals[idx][0] += m
             report.totals[idx][1] += f
         report.rows.append(row)
@@ -230,11 +287,17 @@ _HEADER_TEXT = "FFFFFF"
 _ZEBRA = "EEF4FB"
 _BORDER = "D6E2F0"
 _TOTAL_FILL = "DCE8F7"
+_ZONE_FILL = "F7F9FC"
+_ZONE_TEXT = "4A5868"
 
 
 def build_gender_report_xlsx(report: GenderReport, generated_at: datetime) -> bytes:
     """Ustun nomlari tekis: "12-oktabr 1-smena Erkak", "12-oktabr 1-smena Ayol", ...
-    oxirida "Jami Erkak", "Jami Ayol", "Jami"; pastda "Jami" qatori."""
+    oxirida "Jami Erkak", "Jami Ayol", "Jami"; pastda "Jami" qatori.
+
+    Bir nechta binoli viloyat qatori ostida binolari chekinish bilan keladi va
+    Excel guruhi (outline, 1-daraja) bo'ladi — chapdagi «−»/«2» tugmasi bilan
+    yig'iladi. Bino qatorlari viloyat soniga KIRADI, "Jami" ularsiz hisoblangan."""
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.utils import get_column_letter
@@ -243,7 +306,8 @@ def build_gender_report_xlsx(report: GenderReport, generated_at: datetime) -> by
     ws = wb.active
     ws.title = "Jins bo'yicha"
 
-    headers = ["№", "Viloyat"]
+    has_zones = any(row.zones for row in report.rows)
+    headers = ["№", "Viloyat / bino" if has_zones else "Viloyat"]
     for col in report.columns:
         headers.append(f"{col.label} {GENDER_LABELS[MALE]}")
         headers.append(f"{col.label} {GENDER_LABELS[FEMALE]}")
@@ -269,6 +333,10 @@ def build_gender_report_xlsx(report: GenderReport, generated_at: datetime) -> by
         f"Test: {report.test_name or report.test_id}    |    Sana: {period}    |    "
         f"Erkak: {report.male}, Ayol: {report.female}, Jami: {report.male + report.female}"
     )
+    meta_text += (
+        f"    |    Viloyatlar: {len(report.rows)}, "
+        f"binolar: {sum(row.zone_count for row in report.rows)}"
+    )
     if report.unknown:
         meta_text += f"    |    Jinsi aniqlanmagan: {report.unknown}"
     meta_text += f"    |    Yuklab olindi: {generated_at.strftime('%d.%m.%Y %H:%M')}"
@@ -289,24 +357,57 @@ def build_gender_report_xlsx(report: GenderReport, generated_at: datetime) -> by
         c.border = border
     ws.row_dimensions[header_row].height = 46
 
-    def _write_row(excel_row: int, values: list, *, fill: str | None, bold: bool) -> None:
+    zone_left = Alignment(horizontal="left", vertical="center", wrap_text=True, indent=2)
+    zone_font = Font(size=10, color=_ZONE_TEXT)
+
+    def _write_row(
+        excel_row: int,
+        values: list,
+        *,
+        fill: str | None,
+        bold: bool = False,
+        zone: bool = False,
+    ) -> None:
         for col_idx, val in enumerate(values, start=1):
             c = text_cell(ws.cell(row=excel_row, column=col_idx, value=val))
             c.border = border
-            c.alignment = left if col_idx == 2 else center
+            if col_idx == 2:
+                c.alignment = zone_left if zone else left
+            else:
+                c.alignment = center
             if bold:
                 c.font = Font(bold=True)
+            elif zone:
+                c.font = zone_font
             if fill:
                 c.fill = PatternFill("solid", fgColor=fill)
 
-    for i, row in enumerate(report.rows):
-        values: list = [i + 1, row.region_name]
-        for m, f in row.cells:
-            values += [m, f]
-        values += [row.male, row.female, row.male + row.female]
-        _write_row(header_row + 1 + i, values, fill=_ZEBRA if i % 2 else None, bold=False)
+    def _values(cells: list[list[int]], male: int, female: int) -> list:
+        out: list = []
+        for m, f in cells:
+            out += [m, f]
+        return out + [male, female, male + female]
 
-    total_row = header_row + 1 + len(report.rows)
+    excel_row = header_row + 1
+    for i, row in enumerate(report.rows):
+        _write_row(
+            excel_row,
+            [i + 1, row.region_name, *_values(row.cells, row.male, row.female)],
+            fill=_ZEBRA if i % 2 else None,
+            bold=bool(row.zones),
+        )
+        excel_row += 1
+        for zone in row.zones:
+            _write_row(
+                excel_row,
+                ["", zone.zone_name, *_values(zone.cells, zone.male, zone.female)],
+                fill=_ZONE_FILL,
+                zone=True,
+            )
+            ws.row_dimensions[excel_row].outline_level = 1
+            excel_row += 1
+
+    total_row = excel_row
     total_values: list = ["", "Jami"]
     for m, f in report.totals:
         total_values += [m, f]
@@ -314,7 +415,11 @@ def build_gender_report_xlsx(report: GenderReport, generated_at: datetime) -> by
     _write_row(total_row, total_values, fill=_TOTAL_FILL, bold=True)
 
     ws.column_dimensions["A"].width = 5
-    ws.column_dimensions["B"].width = 26
+    ws.column_dimensions["B"].width = 34 if has_zones else 26
+    if has_zones:
+        # Guruh tugmasi viloyat qatori yonida (yuqorida) turadi — u bino
+        # qatorlarining yig'indisi, Excel standarti esa yig'indini pastda kutadi.
+        ws.sheet_properties.outlinePr.summaryBelow = False
     for col_idx in range(3, ncols + 1):
         ws.column_dimensions[get_column_letter(col_idx)].width = 13
     ws.freeze_panes = ws.cell(row=header_row + 1, column=3)

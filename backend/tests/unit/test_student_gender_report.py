@@ -104,6 +104,51 @@ def test_columns_rows_and_totals(db):
     assert (r.male, r.female, r.unknown) == (3, 2, 1)
 
 
+def test_single_zone_region_has_no_breakdown(db):
+    r = collect_gender_report(db, test_id=1, date_from=D1, date_to=D2)
+    assert [(row.zone_count, row.zones) for row in r.rows] == [(1, []), (1, [])]
+
+
+def _add_second_toshkent_zone(db):
+    # Toshkent'ga 2-bino (raqami 1): 12-oktabr 2-smena — 1 ayol, 1 aniqlanmagan.
+    db.add(Zone(id=3, region_id=1, name="Bino C", number=1))
+    db.add(Student(id=100, session_smena_id=2, zone_id=3, last_name="F",
+                   first_name="I", imei="41111111111112", e_date=D1))
+    db.add(Student(id=101, session_smena_id=2, zone_id=3, last_name="F",
+                   first_name="I", imei=None, e_date=D1))
+    db.commit()
+
+
+def test_zone_breakdown_for_multi_zone_region(db):
+    _add_second_toshkent_zone(db)
+    r = collect_gender_report(db, test_id=1, date_from=D1, date_to=D2)
+    andijon, toshkent = r.rows
+    assert (andijon.zone_count, andijon.zones) == (1, [])
+
+    assert toshkent.zone_count == 2
+    # Raqamli bino oldin, raqamsiz (0) oxirida.
+    assert [z.zone_name for z in toshkent.zones] == ["Bino C", "Bino A"]
+    bino_c, bino_a = toshkent.zones
+    assert bino_a.cells == [[2, 1], [0, 1], [0, 0]]
+    assert bino_c.cells == [[0, 0], [0, 1], [0, 0]]
+    assert (bino_c.male, bino_c.female, bino_c.unknown) == (0, 1, 1)
+
+    # Viloyat = binolar yig'indisi; jami ikki marta sanamaydi.
+    assert toshkent.cells == [[2, 1], [0, 2], [0, 0]]
+    assert (toshkent.male, toshkent.female, toshkent.unknown) == (2, 3, 1)
+    assert r.totals == [[2, 1], [0, 2], [1, 0]]
+    assert (r.male, r.female, r.unknown) == (3, 3, 2)
+
+
+def test_zone_breakdown_follows_filters(db):
+    _add_second_toshkent_zone(db)
+    # Bino filtri bilan viloyatda bitta bino qoladi — kesim kerak emas.
+    r = collect_gender_report(db, test_id=1, date_from=D1, date_to=D2, zone_id=3)
+    assert [(row.region_name, row.zone_count, row.zones) for row in r.rows] == [
+        ("Toshkent sh.", 1, [])
+    ]
+
+
 def test_date_range_and_extra_filters(db):
     r = collect_gender_report(db, test_id=1, date_from=D2, date_to=D2)
     assert [c.label for c in r.columns] == ["13-oktabr 1-smena"]
@@ -137,3 +182,25 @@ def test_xlsx_flat_headers(db):
     assert [c.value for c in ws[5]][1:5] == ["Toshkent sh.", 2, 1, 0]
     total = [c.value for c in ws[6]]
     assert total[1] == "Jami" and total[-3:] == [3, 2, 5]
+    assert all(ws.row_dimensions[i].outline_level == 0 for i in range(4, 7))
+
+
+def test_xlsx_zone_rows_grouped_under_region(db):
+    from openpyxl import load_workbook
+
+    _add_second_toshkent_zone(db)
+    r = collect_gender_report(db, test_id=1, date_from=D1, date_to=D2)
+    ws = load_workbook(BytesIO(build_gender_report_xlsx(r, datetime(2026, 10, 21)))).active
+    assert ws.cell(row=3, column=2).value == "Viloyat / bino"
+    assert ws.sheet_properties.outlinePr.summaryBelow is False
+
+    rows = {i: [c.value for c in ws[i]] for i in range(4, 9)}
+    assert rows[4][:2] == [1, "Andijon"]
+    assert rows[5][:2] == [2, "Toshkent sh."] and rows[5][-3:] == [2, 3, 5]
+    assert rows[6][:2] == [None, "Bino C"] and rows[6][-3:] == [0, 1, 1]
+    assert rows[7][:2] == [None, "Bino A"] and rows[7][-3:] == [2, 2, 4]
+    assert rows[8][1] == "Jami" and rows[8][-3:] == [3, 3, 6]
+
+    assert [ws.row_dimensions[i].outline_level for i in range(4, 9)] == [0, 0, 1, 1, 0]
+    assert ws.cell(row=5, column=2).font.bold
+    assert ws.cell(row=6, column=2).alignment.indent == 2

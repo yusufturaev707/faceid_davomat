@@ -22,6 +22,10 @@ class Student(Base):
             # Testlar SQLite'da: usiz u TO'LIQ unikal indeks bo'lib qolardi.
             sqlite_where=text("proctoring_schedule_id IS NOT NULL"),
         ),
+        # Desktop bino ro'yxati (`zone_id` + sessiya smenalari) va sessiya
+        # bo'yicha barcha so'rovlar (birinchi ustun). Postgres FK ustunlariga
+        # o'zi indeks qo'ymaydi — usiz har so'rov jadvalni to'liq o'qirdi.
+        Index("ix_students_smena_zone", "session_smena_id", "zone_id"),
         # «Hududi o'zgarganlar» eksporti: smena(lar) ichidan faqat ko'chirilganlar.
         # Ular sanoqli — qisman indeks kichik va 700k qatorni o'qishdan saqlaydi.
         Index(

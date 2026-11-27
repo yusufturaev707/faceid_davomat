@@ -1424,6 +1424,16 @@ class GenderReportColumnOut(BaseModel):
     label: str
 
 
+class GenderReportZoneOut(BaseModel):
+    zone_id: int
+    zone_name: str
+    zone_number: int
+    cells: list[list[int]]  # columns tartibida [erkak, ayol]
+    male: int
+    female: int
+    unknown: int
+
+
 class GenderReportRowOut(BaseModel):
     region_id: int
     region_name: str
@@ -1431,6 +1441,9 @@ class GenderReportRowOut(BaseModel):
     male: int
     female: int
     unknown: int
+    zone_count: int  # filtr natijasida talabgori bor binolar soni
+    # Binolar kesimi — faqat 2 va undan ko'p binoli viloyatda, aks holda []
+    zones: list[GenderReportZoneOut]
 
 
 class GenderReportResponse(BaseModel):

@@ -36,7 +36,13 @@ def client(monkeypatch):
                              date_from=kw["date_from"], date_to=kw["date_to"])
         r.columns = [sgr.GenderReportColumn(date(2026, 10, 12), 1, "1-smena",
                                             "12-oktabr 1-smena")]
-        r.rows = [sgr.GenderReportRow(1, "Andijon", [[3, 4]], male=3, female=4)]
+        r.rows = [sgr.GenderReportRow(
+            1, "Andijon", [[3, 4]], male=3, female=4, zone_count=2,
+            zones=[
+                sgr.GenderReportZoneRow(10, "Bino 1", 1, [[1, 4]], male=1, female=4),
+                sgr.GenderReportZoneRow(11, "Bino 2", 2, [[2, 0]], male=2, female=0),
+            ],
+        )]
         r.totals = [[3, 4]]
         r.male, r.female = 3, 4
         return r
@@ -57,6 +63,11 @@ def test_report_ok_and_region_scope(client):
     body = r.json()
     assert body["columns"][0]["label"] == "12-oktabr 1-smena"
     assert body["rows"][0]["cells"] == [[3, 4]]
+    assert body["rows"][0]["zone_count"] == 2
+    assert [(z["zone_name"], z["cells"]) for z in body["rows"][0]["zones"]] == [
+        ("Bino 1", [[1, 4]]),
+        ("Bino 2", [[2, 0]]),
+    ]
     assert calls[0]["region_id"] == 7
     assert calls[0]["is_entered"] is True
 
