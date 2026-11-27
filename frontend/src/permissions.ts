@@ -72,6 +72,8 @@ export const PERM = {
   // Ro'yxatni faylga chiqarish — ko'rishdan alohida
   STUDENT_EXPORT_EXCEL: "student:export_excel",
   STUDENT_EXPORT_PDF: "student:export_pdf",
+  // Desktop 1x1 «Hududni o'zgartirish» (admin panelda tugmasi yo'q — rollar uchun)
+  STUDENT_CHANGE_ZONE: "student:change_zone",
 
   // Student loglari
   STUDENT_LOG_READ: "student_log:read",
@@ -136,6 +138,7 @@ export const PERM = {
   // Davomat bo'limidagi eksportlar
   STATISTICS_EXPORT: "statistics:export",
   STATISTICS_ABSENTEES: "statistics:absentees",
+  STATISTICS_CHANGED_ZONE: "statistics:changed_zone",
 
   // Pasport ma'lumotlari (GTSP)
   PASPORT_INFO_READ: "pasport_info:read",

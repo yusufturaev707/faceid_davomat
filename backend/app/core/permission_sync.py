@@ -56,6 +56,11 @@ _DERIVED_PERMISSIONS: dict[str, str] = {
     "test_session:assign_seats": "test_session:update",
     "statistics:export": "statistics:read",
     "statistics:absentees": "statistics:read",
+    # «Kelmaganlar» tugmasini ko'radiganlar yonidagi «Hududi o'zgarganlar»ni ham.
+    "statistics:changed_zone": "statistics:absentees",
+    # Davomat yozadigan desktop operatorlari (rol `student_log:create`) —
+    # 1x1 «Hududni o'zgartirish» ham shu oynada.
+    "student:change_zone": "student_log:create",
     "student:export_excel": "student:read",
     "student:export_pdf": "student:read",
     "cheating_log:export": "cheating_log:read",

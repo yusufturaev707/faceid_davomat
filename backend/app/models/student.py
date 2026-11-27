@@ -22,6 +22,14 @@ class Student(Base):
             # Testlar SQLite'da: usiz u TO'LIQ unikal indeks bo'lib qolardi.
             sqlite_where=text("proctoring_schedule_id IS NOT NULL"),
         ),
+        # «Hududi o'zgarganlar» eksporti: smena(lar) ichidan faqat ko'chirilganlar.
+        # Ular sanoqli — qisman indeks kichik va 700k qatorni o'qishdan saqlaydi.
+        Index(
+            "ix_students_changed_zone",
+            "session_smena_id",
+            postgresql_where=text("is_changed_zone"),
+            sqlite_where=text("is_changed_zone"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
@@ -76,3 +84,20 @@ class Student(Base):
         default=False, server_default=false()
     )  # Ariza bergan pulni qaytarib olishga
     desc_apply: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+    # «Hududni o'zgartirish» (desktop 1x1 oynasi, `services/student_zone_change.py`):
+    # nomzod boshqa binoga kelgan — qatori operatorning binosi + smenasiga
+    # ko'chirilgan, `gr_n=999`. Faqat backendda: desktop client bazasiga
+    # tushmaydi. Admin «Hududi o'zgarganlar» Excel'i shu ustunlarni o'qiydi.
+    is_changed_zone: Mapped[bool] = mapped_column(
+        default=False, server_default=false()
+    )
+    # Ro'yxatdagi ASL bino: qayta ko'chirilganda ham birinchi qiymat qoladi —
+    # hisobot "qayerga yozilgan edi" degan savolga javob beradi.
+    last_zone: Mapped[int | None] = mapped_column(
+        ForeignKey("zone.id", ondelete="SET NULL"), nullable=True, default=None
+    )
+    # Oxirgi ko'chirilgan bino (= hozirgi `zone_id`).
+    changed_zone: Mapped[int | None] = mapped_column(
+        ForeignKey("zone.id", ondelete="SET NULL"), nullable=True, default=None
+    )

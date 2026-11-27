@@ -153,6 +153,10 @@ def _student_to_dict(
         "is_entered": student.is_entered,
         "is_applied": student.is_applied,
         "desc_apply": student.desc_apply,
+        # «Hududni o'zgartirish» (desktop 1x1) — faqat backend/admin uchun.
+        "is_changed_zone": student.is_changed_zone,
+        "last_zone": student.last_zone,
+        "changed_zone": student.changed_zone,
     }
     if ps_data:
         ps_dict: dict = {
@@ -179,6 +183,35 @@ def _student_to_dict(
     else:
         result["ps_data"] = None
     return result
+
+
+def _attach_zone_change_names(db: Session, items: list[dict]) -> list[dict]:
+    """`last_zone` / `changed_zone` id'lariga "Viloyat — Bino" nomini qo'shadi.
+
+    Asosiy so'rovga yana ikki join qo'shish o'rniga — sahifadagi sanoqli id'lar
+    uchun bitta qo'shimcha so'rov (ko'pchilik qatorda ikkalasi ham NULL).
+    """
+    ids = {
+        zid
+        for item in items
+        for zid in (item.get("last_zone"), item.get("changed_zone"))
+        if zid
+    }
+    labels: dict[int, str] = {}
+    if ids:
+        rows = db.execute(
+            select(Zone.id, Zone.name, Region.name)
+            .outerjoin(Region, Region.id == Zone.region_id)
+            .where(Zone.id.in_(ids))
+        ).all()
+        labels = {
+            zid: " — ".join(p for p in (region_name, zone_name) if p)
+            for zid, zone_name, region_name in rows
+        }
+    for item in items:
+        item["last_zone_name"] = labels.get(item.get("last_zone"))
+        item["changed_zone_name"] = labels.get(item.get("changed_zone"))
+    return items
 
 
 def _build_student_query():
@@ -233,6 +266,7 @@ def _student_filter_conditions(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
 ) -> list:
     """Build the list of WHERE conditions shared by list / bulk queries.
@@ -280,6 +314,8 @@ def _student_filter_conditions(
         conditions.append(Student.is_ready == is_ready)
     if is_applied is not None:
         conditions.append(Student.is_applied == is_applied)
+    if is_changed_zone is not None:
+        conditions.append(Student.is_changed_zone == is_changed_zone)
     if search:
         pattern = f"%{search}%"
         conditions.append(
@@ -311,6 +347,7 @@ def get_filtered_student_ids(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
 ) -> list[int]:
     """Filtr/qidiruv shartlariga mos BARCHA student id'larini qaytaradi.
@@ -336,6 +373,7 @@ def get_filtered_student_ids(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     stmt = (
@@ -400,6 +438,7 @@ def get_filtered_students(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
     limit: int | None = None,
 ) -> list[dict]:
@@ -428,6 +467,7 @@ def get_filtered_students(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     for condition in conditions:
@@ -481,6 +521,7 @@ def get_students_paginated(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
 ) -> tuple[list[dict], int]:
     stmt = _build_student_query().order_by(Student.id.desc())
@@ -523,6 +564,7 @@ def get_students_paginated(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     for condition in conditions:
@@ -544,7 +586,7 @@ def get_students_paginated(
         )
         for student, ps_data, zn, rn, sn, tsid, tn, gn in rows
     ]
-    return items, total
+    return _attach_zone_change_names(db, items), total
 
 
 def get_students_by_session_and_zone(
@@ -585,13 +627,39 @@ def get_students_by_session_and_zone(
     ]
 
 
+def get_students_by_ids_for_desktop(db: Session, student_ids: list[int]) -> list[dict]:
+    """`get_students_by_session_and_zone` bilan bir xil shakl (rasm + embedding
+    bilan) — «Hududni o'zgartirish» javobi, desktop uni lokal bazaga yozadi."""
+    if not student_ids:
+        return []
+    stmt = (
+        _build_student_query()
+        .where(Student.id.in_(student_ids))
+        .order_by(Student.id)
+    )
+    return [
+        _student_to_dict(
+            student,
+            ps_data,
+            zone_name=zn,
+            region_name=rn,
+            smena_name=sn,
+            test_session_id=tsid,
+            test_name=tn,
+            gender_name=gn,
+            include_large_fields=True,
+        )
+        for student, ps_data, zn, rn, sn, tsid, tn, gn in db.execute(stmt).all()
+    ]
+
+
 def get_student(db: Session, student_id: int) -> dict | None:
     stmt = _build_student_query().where(Student.id == student_id)
     row = db.execute(stmt).first()
     if not row:
         return None
     student, ps_data, zn, rn, sn, tsid, tn, gn = row
-    return _student_to_dict(
+    item = _student_to_dict(
         student,
         ps_data,
         zone_name=zn,
@@ -602,6 +670,7 @@ def get_student(db: Session, student_id: int) -> dict | None:
         gender_name=gn,
         include_large_fields=True,
     )
+    return _attach_zone_change_names(db, [item])[0]
 
 
 def create_student(db: Session, data: StudentCreate) -> Student:
@@ -679,6 +748,11 @@ def update_student(db: Session, student_id: int, data: StudentUpdate) -> Student
         img_changed, emb_changed = _decode_ps_binary_fields(ps_data, ps_data_update)
     for key, val in update_fields.items():
         setattr(student, key, val)
+    # Hudud o'zgarmagan nomzodda oldingi/yangi bino ma'nosiz — bayroq
+    # o'chirilsa ular ham tozalanadi (hisobot va filtr bir-biriga zid bo'lmasin).
+    if not student.is_changed_zone:
+        student.last_zone = None
+        student.changed_zone = None
     # Update or create ps_data if provided
     if ps_data_update:
         if ps_data:

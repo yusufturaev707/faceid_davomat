@@ -134,6 +134,14 @@ class P:
         "Talabgorlar ro'yxatini PDF'ga yuklash",
         "student",
     )
+    # Desktop 1x1 «Hududni o'zgartirish»: boshqa binoga kelgan nomzodni
+    # operatorning binosi + smenasiga ko'chirish (`gr_n=999`). Davomat
+    # yozishdan alohida — nomzod qatorini boshqa binoga o'tkazadi.
+    STUDENT_CHANGE_ZONE = _Perm(
+        "student:change_zone",
+        "Talabgor hududini (bino + smena) o'zgartirish — desktop 1x1",
+        "student",
+    )
 
     # === Student Logs ===
     STUDENT_LOG_READ = _Perm("student_log:read", "Student loglarini ko'rish", "student_log")
@@ -379,6 +387,11 @@ class P:
     STATISTICS_ABSENTEES = _Perm(
         "statistics:absentees",
         "Kelmaganlar ro'yxatini Excel'ga yuklash",
+        "statistics",
+    )
+    STATISTICS_CHANGED_ZONE = _Perm(
+        "statistics:changed_zone",
+        "Hududi o'zgarganlar ro'yxatini Excel'ga yuklash",
         "statistics",
     )
 

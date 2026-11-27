@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   StudentListResponse,
   StudentResponse,
@@ -88,6 +88,8 @@ export default function StudentsPage() {
   const [filterImage, setFilterImage] = useState<string>("");
   const [filterReady, setFilterReady] = useState<string>("");
   const [filterApplied, setFilterApplied] = useState<string>("");
+  // Desktop 1x1 «Hududni o'zgartirish» bilan boshqa binoga ko'chirilganlar
+  const [filterChangedZone, setFilterChangedZone] = useState<string>("");
   const [showFilters, setShowFilters] = useState(false);
 
   // Lookup data
@@ -230,6 +232,8 @@ export default function StudentsPage() {
     if (filterReady === "false") params.is_ready = false;
     if (filterApplied === "true") params.is_applied = true;
     if (filterApplied === "false") params.is_applied = false;
+    if (filterChangedZone === "true") params.is_changed_zone = true;
+    if (filterChangedZone === "false") params.is_changed_zone = false;
     return params;
   }, [
     search,
@@ -251,6 +255,7 @@ export default function StudentsPage() {
     filterImage,
     filterReady,
     filterApplied,
+    filterChangedZone,
   ]);
 
   const fetchData = useCallback(async () => {
@@ -397,6 +402,7 @@ export default function StudentsPage() {
     setFilterImage("");
     setFilterReady("");
     setFilterApplied("");
+    setFilterChangedZone("");
     setPage(1);
   };
 
@@ -418,7 +424,8 @@ export default function StudentsPage() {
     filterFace ||
     filterImage ||
     filterReady ||
-    filterApplied;
+    filterApplied ||
+    filterChangedZone;
 
   const activeFilterCount = [
     filterTestId,
@@ -437,6 +444,7 @@ export default function StudentsPage() {
     filterImage,
     filterReady,
     filterApplied,
+    filterChangedZone,
   ].filter(Boolean).length;
 
   // Bulk amallar va «Gender info» faqat test tanlanganda (majburiy filtr).
@@ -471,6 +479,38 @@ export default function StudentsPage() {
       setDetailLoading(false);
     }
   };
+
+  // «Oldingi / yangi bino» tanlovi: asl bino boshqa viloyatda bo'lishi tabiiy,
+  // shuning uchun viloyat → bino kaskadi emas — barcha binolar viloyati bilan.
+  const allZoneOptions = useMemo(() => {
+    const regionName = new Map(regions.map((r) => [r.id, r.name]));
+    return [...zones]
+      .sort(
+        (a, b) =>
+          (regionName.get(a.region_id) ?? "").localeCompare(
+            regionName.get(b.region_id) ?? "",
+          ) || a.number - b.number,
+      )
+      .map((z) => ({
+        value: String(z.id),
+        label: z.name,
+        sublabel:
+          (regionName.get(z.region_id) ?? "") + (z.is_active ? "" : " · nofaol"),
+      }));
+  }, [zones, regions]);
+
+  // Bayroq yoqilsa yangi bino bo'sh bo'lsa — joriy bino; o'chirilsa ikkalasi
+  // tozalanadi (server ham shunday qiladi).
+  const setChangedZoneFlag = (on: boolean) =>
+    setForm((prev) =>
+      on
+        ? {
+            ...prev,
+            is_changed_zone: true,
+            changed_zone: prev.changed_zone || prev.zone_id || 0,
+          }
+        : { ...prev, is_changed_zone: false, last_zone: 0, changed_zone: 0 },
+    );
 
   const openCreate = () => {
     setEditId(null);
@@ -514,6 +554,9 @@ export default function StudentsPage() {
       is_entered: full.is_entered,
       is_applied: full.is_applied,
       desc_apply: full.desc_apply || "",
+      is_changed_zone: full.is_changed_zone,
+      last_zone: full.last_zone || 0,
+      changed_zone: full.changed_zone || 0,
       // ps_data fields
       ps_ser: full.ps_data?.ps_ser || "",
       ps_num: full.ps_data?.ps_num || "",
@@ -569,6 +612,9 @@ export default function StudentsPage() {
           is_entered: form.is_entered,
           is_applied: form.is_applied,
           desc_apply: form.desc_apply || null,
+          is_changed_zone: !!form.is_changed_zone,
+          last_zone: form.is_changed_zone ? form.last_zone || null : null,
+          changed_zone: form.is_changed_zone ? form.changed_zone || null : null,
         };
         // Include ps_data if any field was filled
         if (
@@ -1140,6 +1186,18 @@ export default function StudentsPage() {
                     { value: "false", label: "Yo'q" },
                   ]}
                 />
+                <FilterSelect
+                  label="Hududi o'zgargan"
+                  value={filterChangedZone}
+                  onChange={(v) => {
+                    setFilterChangedZone(v);
+                    setPage(1);
+                  }}
+                  options={[
+                    { value: "true", label: "Ha" },
+                    { value: "false", label: "Yo'q" },
+                  ]}
+                />
               </div>
             </div>
           )}
@@ -1184,6 +1242,7 @@ export default function StudentsPage() {
                     <TH>Sana</TH>
                     <TH>Smena</TH>
                     <TH>Guruh</TH>
+                    <TH align="center">Hudud o'zg.</TH>
                     <TH align="center">Chetlatish</TH>
                     <TH align="center">Keldi</TH>
                   </tr>
@@ -1231,6 +1290,18 @@ export default function StudentsPage() {
                       </TD>
                       <TD className="font-mono text-gray-600 dark:text-slate-400">
                         {s.gr_n || "—"}
+                      </TD>
+                      <TD align="center">
+                        <StatusDot
+                          active={s.is_changed_zone}
+                          color="indigo"
+                          title="Hududi o'zgargan"
+                          hint={
+                            s.is_changed_zone
+                              ? `Hududi o'zgargan: ${s.last_zone_name || "—"} → ${s.changed_zone_name || "—"}`
+                              : undefined
+                          }
+                        />
                       </TD>
                       <TD align="center">
                         <StatusDot
@@ -1392,7 +1463,31 @@ export default function StudentsPage() {
                       active={selected.is_applied}
                       on="bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
                     />
+                    <Badge
+                      label="Hududi o'zgargan"
+                      active={selected.is_changed_zone}
+                      on="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300"
+                    />
                   </div>
+                  {selected.is_changed_zone && (
+                    <div className="mt-3 px-3 py-2 bg-indigo-50 dark:bg-indigo-900/15 border border-indigo-200 dark:border-indigo-800/40 rounded-lg space-y-1">
+                      <p className="text-[0.625rem] uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">
+                        Hudud o'zgarishi (desktop 1x1)
+                      </p>
+                      <p className="text-xs text-indigo-900 dark:text-indigo-200 break-words">
+                        <span className="text-indigo-500 dark:text-indigo-400">
+                          Oldingi:
+                        </span>{" "}
+                        {selected.last_zone_name || "—"}
+                      </p>
+                      <p className="text-xs text-indigo-900 dark:text-indigo-200 break-words">
+                        <span className="text-indigo-500 dark:text-indigo-400">
+                          Yangi:
+                        </span>{" "}
+                        {selected.changed_zone_name || "—"}
+                      </p>
+                    </div>
+                  )}
                   {selected.is_applied && selected.desc_apply && (
                     <div className="mt-3 px-3 py-2 bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-800/40 rounded-lg">
                       <p className="text-[0.625rem] uppercase tracking-wider text-amber-600 dark:text-amber-500 font-semibold mb-1">
@@ -2093,6 +2188,52 @@ export default function StudentsPage() {
                       </p>
                     </ModalField>
                   </div>
+
+                  <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mt-6 mb-3">
+                    Hudud o'zgarishi
+                  </p>
+                  <ToggleField
+                    label="Hududi o'zgargan (desktop 1x1)"
+                    checked={!!form.is_changed_zone}
+                    onChange={setChangedZoneFlag}
+                    color="indigo"
+                  />
+                  <div className="grid grid-cols-2 gap-4 mt-3">
+                    <ModalField label="Oldingi (asl) bino">
+                      <Md3Select
+                        value={form.last_zone ? String(form.last_zone) : ""}
+                        onChange={(v) => setField("last_zone", Number(v) || 0)}
+                        options={allZoneOptions}
+                        placeholder={
+                          form.is_changed_zone ? "Tanlang..." : "—"
+                        }
+                        disabled={!form.is_changed_zone}
+                        clearable
+                        ariaLabel="Oldingi (asl) bino"
+                      />
+                    </ModalField>
+                    <ModalField label="Yangi (ko'chirilgan) bino">
+                      <Md3Select
+                        value={form.changed_zone ? String(form.changed_zone) : ""}
+                        onChange={(v) =>
+                          setField("changed_zone", Number(v) || 0)
+                        }
+                        options={allZoneOptions}
+                        placeholder={
+                          form.is_changed_zone ? "Tanlang..." : "—"
+                        }
+                        disabled={!form.is_changed_zone}
+                        clearable
+                        ariaLabel="Yangi (ko'chirilgan) bino"
+                      />
+                    </ModalField>
+                  </div>
+                  <p className="text-[0.6875rem] text-gray-400 dark:text-slate-500 mt-2">
+                    Desktop'dagi «Hududni o'zgartirish» bu maydonlarni o'zi
+                    yozadi. Bayroq o'chirilsa oldingi va yangi bino
+                    tozalanadi; joriy bino, smena va guruh esa yuqoridagi
+                    maydonlarda alohida o'zgartiriladi.
+                  </p>
                 </>
               )}
 
@@ -2341,19 +2482,23 @@ function StatusDot({
   active,
   color,
   title,
+  hint,
 }: {
   active: boolean;
   color: string;
   title?: string;
+  /** To'liq tooltip matni — berilsa "title: Ha/Yo'q" o'rniga ko'rsatiladi. */
+  hint?: string;
 }) {
   const colors: Record<string, string> = {
     orange: "bg-orange-500",
     green: "bg-emerald-500",
+    indigo: "bg-indigo-500",
   };
   return (
     <span
       className={`inline-block w-2.5 h-2.5 rounded-full transition-colors ${active ? colors[color] || "bg-gray-500" : "bg-gray-200 dark:bg-slate-700"}`}
-      title={title ? `${title}: ${active ? "Ha" : "Yo'q"}` : undefined}
+      title={hint ?? (title ? `${title}: ${active ? "Ha" : "Yo'q"}` : undefined)}
     />
   );
 }
@@ -2439,13 +2584,14 @@ function ToggleField({
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
-  color?: "primary" | "red" | "orange" | "green";
+  color?: "primary" | "red" | "orange" | "green" | "indigo";
 }) {
   const colorMap: Record<string, string> = {
     primary: "bg-primary-500",
     red: "bg-red-500",
     orange: "bg-orange-500",
     green: "bg-emerald-500",
+    indigo: "bg-indigo-500",
   };
   return (
     <label className="flex items-center gap-2.5 cursor-pointer p-2 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700/30 transition-colors">

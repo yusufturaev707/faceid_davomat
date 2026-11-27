@@ -565,18 +565,47 @@ export async function exportSessionDashboardStatsApi(
   }
 }
 
+type SessionExportScope = {
+  scope: import("./interfaces").StatsScope;
+  sessionSmenaId?: number | null;
+  day?: string | null;
+};
+
 /**
  * Tanlangan ko'lam (scope) uchun kelmaganlar ro'yxatini .xlsx ga eksport qilib
  * yuklab olish. Har bir kelmagan talabgor alohida qatorda, sana → region →
  * zone → smena → guruh tartibida. Brauzer faylni saqlaydi.
  */
-export async function exportSessionAbsenteesApi(
+export function exportSessionAbsenteesApi(
   sessionId: number,
-  opts: {
-    scope: import("./interfaces").StatsScope;
-    sessionSmenaId?: number | null;
-    day?: string | null;
-  },
+  opts: SessionExportScope,
+): Promise<void> {
+  return downloadSessionScopedExport(
+    `/test-sessions/${sessionId}/dashboard-stats/absentees-export`,
+    opts,
+    "kelmaganlar.xlsx",
+  );
+}
+
+/**
+ * «Hududi o'zgarganlar» — desktop 1x1 «Hududni o'zgartirish» bilan boshqa
+ * binoga ko'chirilgan talabgorlar (.xlsx). Ko'lam «Kelmaganlar» bilan bir xil.
+ */
+export function exportSessionChangedZoneApi(
+  sessionId: number,
+  opts: SessionExportScope,
+): Promise<void> {
+  return downloadSessionScopedExport(
+    `/test-sessions/${sessionId}/dashboard-stats/changed-zone-export`,
+    opts,
+    "hududi_ozgarganlar.xlsx",
+  );
+}
+
+async function downloadSessionScopedExport(
+  path: string,
+  opts: SessionExportScope,
+  fallbackFilename: string,
 ): Promise<void> {
   const params: Record<string, string | number> = { scope: opts.scope };
   if (opts.scope === "smena" && opts.sessionSmenaId != null) {
@@ -586,13 +615,10 @@ export async function exportSessionAbsenteesApi(
     params.day = opts.day;
   }
   try {
-    const res = await apiClient.get(
-      `/test-sessions/${sessionId}/dashboard-stats/absentees-export`,
-      { params, responseType: "blob" },
-    );
+    const res = await apiClient.get(path, { params, responseType: "blob" });
     const cd = (res.headers["content-disposition"] as string | undefined) ?? "";
     const match = /filename="?([^";]+)"?/.exec(cd);
-    const filename = match ? match[1] : "kelmaganlar.xlsx";
+    const filename = match ? match[1] : fallbackFilename;
 
     const url = URL.createObjectURL(res.data);
     const a = document.createElement("a");

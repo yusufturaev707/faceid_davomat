@@ -158,6 +158,11 @@ class StudentUpdate(BaseModel):
     is_entered: bool | None = None
     is_applied: bool | None = None
     desc_apply: str | None = Field(default=None, max_length=255)
+    # «Hududni o'zgartirish» audit maydonlari. `is_changed_zone=False` bo'lsa
+    # `last_zone`/`changed_zone` serverda tozalanadi (`crud.update_student`).
+    is_changed_zone: bool | None = None
+    last_zone: int | None = Field(default=None, ge=1)
+    changed_zone: int | None = Field(default=None, ge=1)
     ps_data: StudentPsDataUpdate | None = None
 
 
@@ -192,6 +197,14 @@ class StudentResponse(BaseModel):
     is_entered: bool
     is_applied: bool
     desc_apply: str | None = None
+    # «Hududni o'zgartirish» (desktop 1x1). `last_zone` — asl bino,
+    # `changed_zone` — ko'chirilgan bino; `*_name` — "Viloyat — Bino"
+    # (faqat admin ro'yxati va detail'ida to'ldiriladi).
+    is_changed_zone: bool = False
+    last_zone: int | None = None
+    changed_zone: int | None = None
+    last_zone_name: str | None = None
+    changed_zone_name: str | None = None
     ps_data: StudentPsDataResponse | None = None
 
     model_config = {"from_attributes": True}

@@ -901,6 +901,10 @@ export interface StudentUpdate {
   is_entered?: boolean;
   is_applied?: boolean;
   desc_apply?: string | null;
+  // «Hududni o'zgartirish» (desktop 1x1). Bayroq o'chsa server ikkala binoni tozalaydi.
+  is_changed_zone?: boolean;
+  last_zone?: number | null;
+  changed_zone?: number | null;
   ps_data?: StudentPsDataUpdate;
 }
 
@@ -945,6 +949,13 @@ export interface StudentResponse {
   is_entered: boolean;
   is_applied: boolean;
   desc_apply: string | null;
+  // «Hududni o'zgartirish»: last_zone — asl bino, changed_zone — ko'chirilgan bino.
+  // *_name — "Viloyat — Bino" (ro'yxat va detail javobida).
+  is_changed_zone: boolean;
+  last_zone: number | null;
+  changed_zone: number | null;
+  last_zone_name: string | null;
+  changed_zone_name: string | null;
   ps_data: StudentPsDataResponse | null;
 }
 

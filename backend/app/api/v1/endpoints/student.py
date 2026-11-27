@@ -193,6 +193,14 @@ def _assert_zone_in_scope(db: Session, user: User, zone_id: int) -> None:
         )
 
 
+def _assert_zones_exist(db: Session, *zone_ids: int | None) -> None:
+    from app.models.zone import Zone
+
+    for zone_id in zone_ids:
+        if zone_id is not None and db.get(Zone, zone_id) is None:
+            raise HTTPException(status_code=400, detail=f"Bino topilmadi (id={zone_id})")
+
+
 # ===================== StudentLog =====================
 
 
@@ -1177,6 +1185,7 @@ def list_students(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_READ.code)),
@@ -1205,6 +1214,7 @@ def list_students(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     return StudentListResponse(
@@ -1266,6 +1276,7 @@ def export_students(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_READ.code)),
@@ -1309,6 +1320,7 @@ def export_students(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
         limit=cap + 1,
     )
@@ -1379,6 +1391,7 @@ def _gender_report_filters(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
 ) -> dict:
     """`GET /students` dagi qo'shimcha filtrlar (test va sanadan tashqari)."""
@@ -1399,6 +1412,7 @@ def _gender_report_filters(
         "is_image": is_image,
         "is_ready": is_ready,
         "is_applied": is_applied,
+        "is_changed_zone": is_changed_zone,
         "search": search or None,
     }
 
@@ -1551,6 +1565,10 @@ def update_student_endpoint(
     _assert_student_in_scope(db, current_user, student_id)
     if data.zone_id is not None:
         _assert_zone_in_scope(db, current_user, data.zone_id)
+    # Oldingi/yangi bino — ma'lumot uchun (asl bino boshqa viloyatda bo'lishi
+    # tabiiy), shuning uchun qamrov emas, faqat mavjudligi tekshiriladi:
+    # aks holda FK xatosi 500 bo'lib qaytardi.
+    _assert_zones_exist(db, data.last_zone, data.changed_zone)
     try:
         student = update_student(db, student_id, data)
     except ValueError as exc:
@@ -1768,6 +1786,7 @@ def fetch_gtsp_bulk(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_FETCH_GTSP.code)),
@@ -1818,6 +1837,7 @@ def fetch_gtsp_bulk(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     total = len(student_ids)
@@ -1913,6 +1933,7 @@ def reassign_zone_bulk(
     is_image: bool | None = None,
     is_ready: bool | None = None,
     is_applied: bool | None = None,
+    is_changed_zone: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_UPDATE.code)),
@@ -1962,6 +1983,7 @@ def reassign_zone_bulk(
             is_image,
             is_ready,
             is_applied,
+            is_changed_zone,
         )
     ) or bool(search)
     if not has_filter:
@@ -1990,6 +2012,7 @@ def reassign_zone_bulk(
         is_image=is_image,
         is_ready=is_ready,
         is_applied=is_applied,
+        is_changed_zone=is_changed_zone,
         search=search,
     )
     total = len(student_ids)
@@ -2535,4 +2558,99 @@ def check_faceid_db(
         photo=photo_b64,
         matched_slot=slot,
         **fio,
+    )
+
+
+# ===================== «Hududni o'zgartirish» (desktop 1x1) =====================
+
+
+class ChangeZoneRequest(BaseModel):
+    """Nomzodni (JShShIR) operator sahifasidagi bino + smenaga ko'chirish."""
+
+    imei: str = Field(..., pattern=r"^\d{14}$")
+    # Desktop'dagi yuklab olingan sessiya smenasi va binosi — maqsad slot.
+    session_smena_id: int
+    zone_id: int
+
+
+class ChangeZoneSlot(BaseModel):
+    session_smena_id: int | None = None
+    zone_id: int | None = None
+    test_day: str | None = None
+    sm_number: int | None = None
+    region_name: str | None = None
+    zone_name: str | None = None
+
+
+class ChangeZoneResponse(BaseModel):
+    """status: "changed" — ko'chirildi; "already_here" — nomzod allaqachon shu
+    slotda (o'zgarish yo'q, ma'lumot baribir qaytadi — qayta urinish xavfsiz).
+
+    `students` — `/test-sessions/{id}/students` bilan bir xil shakl (rasm +
+    embedding): desktop ularni lokal bazaga yozib, smena galereyasini
+    qayta yuklaydi."""
+
+    status: str
+    message: str
+    gr_n: int
+    from_slot: ChangeZoneSlot | None = None
+    to_slot: ChangeZoneSlot
+    students: list[StudentResponse]
+
+
+@router.post("/change-zone", response_model=ChangeZoneResponse)
+def change_student_zone_endpoint(
+    body: ChangeZoneRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(PermissionChecker(P.STUDENT_CHANGE_ZONE.code)),
+):
+    """Boshqa binoga kelgan nomzodni shu bino + smenaga ko'chirish (`gr_n=999`).
+
+    Qoidalar `services/student_zone_change.py` da. Maqsad bino foydalanuvchi
+    viloyatida bo'lishi shart; nomzod esa istalgan viloyatdan bo'lishi mumkin
+    (aynan shu holat uchun). Serverda `is_changed_zone`, `last_zone` (asl
+    bino), `changed_zone` yoziladi — ular desktop bazasiga tushmaydi.
+    """
+    from app.crud.student import get_students_by_ids_for_desktop
+    from app.services.dashboard_stats_cache import invalidate_dashboard_stats
+    from app.services.student_zone_change import (
+        CHANGED_ZONE_GROUP,
+        STATUS_CHANGED,
+        ZoneChangeError,
+        change_student_zone,
+    )
+
+    _assert_zone_in_scope(db, current_user, body.zone_id)
+    try:
+        result = change_student_zone(
+            db,
+            imei=body.imei,
+            session_smena_id=body.session_smena_id,
+            zone_id=body.zone_id,
+            user_id=current_user.id,
+        )
+    except ZoneChangeError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
+
+    changed = result.status == STATUS_CHANGED
+    if changed:
+        # Viloyat/bino kesimidagi sonlar o'zgardi — keshdagi eski qiymat qolmasin.
+        invalidate_dashboard_stats()
+    students = get_students_by_ids_for_desktop(db, result.student_ids)
+    to_name = result.to_slot.get("zone_name") or ""
+    if changed:
+        from_name = (result.from_slot or {}).get("zone_name") or ""
+        message = (
+            f"Talabgor «{from_name}» binosidan «{to_name}» ga o'tkazildi, "
+            f"guruhi {CHANGED_ZONE_GROUP}"
+        )
+    else:
+        message = f"Talabgor allaqachon «{to_name}» binosida, shu smenada"
+    return ChangeZoneResponse(
+        status=result.status,
+        message=message,
+        gr_n=students[0]["gr_n"] if students else CHANGED_ZONE_GROUP,
+        from_slot=ChangeZoneSlot(**result.from_slot) if result.from_slot else None,
+        to_slot=ChangeZoneSlot(**result.to_slot),
+        students=students,
     )

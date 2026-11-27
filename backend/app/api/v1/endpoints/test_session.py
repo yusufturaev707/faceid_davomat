@@ -88,6 +88,7 @@ from app.services.session_dashboard_stats import (
 from app.services.session_stats_excel import build_session_stats_excel
 from app.services.davomat_bot_absentees import AbsenteesError
 from app.services.session_status_excel import build_session_status_excel
+from app.services.changed_zone_excel import build_changed_zone_excel
 from app.models.region import Region
 from app.services.student_loader import (
     get_student_load_progress,
@@ -1454,6 +1455,66 @@ def export_session_absentees(
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ),
         headers=headers,
+    )
+
+
+@router.get(
+    "/{session_id}/dashboard-stats/changed-zone-export",
+    summary="Hududi o'zgarganlar Excel eksporti",
+)
+def export_session_changed_zone(
+    session_id: int,
+    scope: str = Query(
+        "smena",
+        description="Statistika ko'lami: smena | day | overall",
+    ),
+    session_smena_id: int | None = Query(
+        None,
+        description="TestSessionSmena.id — scope=smena uchun majburiy (kun+smena)",
+    ),
+    day: date | None = Query(
+        None,
+        description="Kun (YYYY-MM-DD) — scope=day uchun majburiy",
+    ),
+    db: Session = Depends(get_db),
+    _: User = Depends(PermissionChecker(P.STATISTICS_CHANGED_ZONE.code)),
+):
+    """Desktop 1x1 «Hududni o'zgartirish» bilan ko'chirilgan nomzodlar (.xlsx).
+
+    Ko'lam «Kelmaganlar» eksporti (`absentees-export`) bilan bir xil. Ustunlar:
+    familiya, ism, sharif, JShShIR, hududi o'zgargan, oldingi va yangi hudud,
+    kelgan, chetlatilgan, kelgan vaqti (`StudentLog.last_enter_time`).
+    Admin statistika eksporti — barcha viloyatlar kesimida.
+    """
+    session = db.get(TestSession, session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Sessiya topilmadi")
+
+    scope_key = scope.strip().lower()
+    smena_id = session_smena_id if scope_key == "smena" else None
+    test_day = day if scope_key == "day" else None
+    all_region_ids = set(db.execute(sa_select(Region.id)).scalars().all())
+
+    try:
+        content, filename, _count = build_changed_zone_excel(
+            db,
+            session_id=session_id,
+            session_smena_id=smena_id,
+            test_day=test_day,
+            allowed_region_ids=all_region_ids,
+        )
+    except AbsenteesError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return StreamingResponse(
+        BytesIO(content),
+        media_type=(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ),
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Cache-Control": "no-store",
+        },
     )
 
 

@@ -22,4 +22,9 @@ describe("permissions catalog", () => {
     expect(PERM.ROLE_UPDATE).toBe("role:update");
     expect(PERM.STUDENT_LOG_CREATE).toBe("student_log:create");
   });
+
+  it("«Hududni o'zgartirish» codename'lari backend bilan bir xil", () => {
+    expect(PERM.STUDENT_CHANGE_ZONE).toBe("student:change_zone");
+    expect(PERM.STATISTICS_CHANGED_ZONE).toBe("statistics:changed_zone");
+  });
 });

@@ -140,6 +140,23 @@ causes are soft focus and a QR too small in frame, so `_QR_ATTEMPTS` re-reads a 
 `@limiter.limit` must not use `from __future__ import annotations` (FastAPI then can't resolve the body model
 through the slowapi wrapper and treats it as a query param).
 
+**«Hududni o'zgartirish»** (desktop 1x1 modal → `POST /students/change-zone`, `services/student_zone_change.py`,
+permission `student:change_zone`, backfilled from `student_log:create`): a candidate who turned up at another
+building is moved — all rows of one (smena, zone) slot of that JShShIR in the session — to the operator's
+`session_smena_id` + `zone_id`, `gr_n=999`, `sp_n=0`, `proctoring_schedule_id=NULL` (the old PC number belongs to
+the other building). Slot choice: same smena → same day → any; two slots on one level, or an applied/cheating/
+already-entered row → 409. Target zone must be in the user's region; the source may be any region (that is the
+point). Server-only audit columns `students.is_changed_zone` / `last_zone` (the *original* zone, kept on repeat
+moves) / `changed_zone` never reach the desktop DB. Already in the target slot → `already_here` with the same
+payload, so a retry after a lost response still syncs. The response carries the rows in `/test-sessions/{id}/students`
+shape; the desktop upserts them and reloads the smena gallery from its local DB. Admin export: «Hududi o'zgarganlar»
+next to «Kelmaganlar» (`/dashboard-stats/changed-zone-export`, `statistics:changed_zone`, `services/changed_zone_excel.py`).
+Admin StudentsPage: `is_changed_zone` filter, table dot, detail box and an edit section (`last_zone`/`changed_zone` pick
+from ALL zones — the original one is usually another region, so only existence is checked, not scope). `update_student`
+clears both zones whenever the flag ends up False. The filter must stay in every consumer of `buildFilterParams`
+(list, export, GTSP bulk, reassign bulk, gender report) — FastAPI drops unknown query params silently, so a bulk action
+would otherwise hit rows the table did not show (`tests/integration/test_student_changed_zone_admin_api.py`).
+
 **Server monitoring** (`endpoints/server_monitor.py` + `services/server_monitor.py`, frontend
 `/server-monitor`): CPU/RAM/disk/network via `psutil`, `systemctl show` for `MONITOR_SYSTEMD_UNITS`,
 `pg_stat_*`, Redis `INFO` + Celery queue lengths, Celery `inspect`, log tails from `MONITOR_LOG_DIRS`

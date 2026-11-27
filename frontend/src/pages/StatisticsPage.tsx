@@ -64,6 +64,7 @@ import type {
 } from "../interfaces";
 import {
   exportSessionAbsenteesApi,
+  exportSessionChangedZoneApi,
   exportSessionDashboardStatsApi,
   getOnlineUsersApi,
   getRegionFullGroupsApi,
@@ -216,6 +217,8 @@ export default function StatisticsPage() {
   const [exporting, setExporting] = useState(false);
   // Kelmaganlar ro'yxati (.xlsx) eksporti — МАЪЛУМОТ jadvalidan alohida tugma
   const [exportingAbsentees, setExportingAbsentees] = useState(false);
+  // «Hududi o'zgarganlar» (.xlsx) — desktop 1x1 da boshqa binoga ko'chirilganlar
+  const [exportingChangedZone, setExportingChangedZone] = useState(false);
   // Excel hisobot alifbosi — krill (default) yoki o'zbek lotin
   const [excelAlphabet, setExcelAlphabet] = useState<"cyrillic" | "latin">(
     "cyrillic",
@@ -460,6 +463,29 @@ export default function StatisticsPage() {
   }, [
     selectedSessionId,
     exportingAbsentees,
+    scope,
+    selectedSmenaId,
+    selectedDay,
+  ]);
+
+  // === Hududi o'zgarganlar ro'yxatini (.xlsx) yuklab olish ===
+  const handleExportChangedZone = useCallback(async () => {
+    if (!selectedSessionId || exportingChangedZone) return;
+    setExportingChangedZone(true);
+    try {
+      await exportSessionChangedZoneApi(selectedSessionId, {
+        scope,
+        sessionSmenaId: selectedSmenaId,
+        day: selectedDay,
+      });
+    } catch (err) {
+      setError(extractErrorMessage(err));
+    } finally {
+      setExportingChangedZone(false);
+    }
+  }, [
+    selectedSessionId,
+    exportingChangedZone,
     scope,
     selectedSmenaId,
     selectedDay,
@@ -875,6 +901,27 @@ export default function StatisticsPage() {
                   )}
                 </button>
                 </PermissionGate>
+              <PermissionGate permission={PERM.STATISTICS_CHANGED_ZONE}>
+                <button
+                  type="button"
+                  onClick={handleExportChangedZone}
+                  disabled={exportingChangedZone}
+                  className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[0.78125rem] font-semibold border border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white hover:border-emerald-600 disabled:opacity-60 disabled:cursor-not-allowed bg-transparent shadow-sm transition-colors dark:text-emerald-400 dark:border-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
+                  title="Desktop 1x1 oynasida «Hududni o'zgartirish» bilan boshqa binoga ko'chirilgan talabgorlar ro'yxatini Excel (.xlsx) ga yuklab olish"
+                >
+                  {exportingChangedZone ? (
+                    <>
+                      <Spinner className="w-3.5 h-3.5" />
+                      <span>Tayyorlanmoqda…</span>
+                    </>
+                  ) : (
+                    <>
+                      <DownloadIcon className="w-3.5 h-3.5" />
+                      <span>Hududi o'zgarganlar</span>
+                    </>
+                  )}
+                </button>
+              </PermissionGate>
             </div>
           </div>
 
