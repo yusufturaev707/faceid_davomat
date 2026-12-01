@@ -5,6 +5,7 @@ import { Button, Card, ErrorState, LoadingState, Section } from "./components/ui
 import { AppProvider, regionStorage, resolveInitialRegion, type AppState } from "./context";
 import { useAsync } from "./hooks";
 import { NavigationProvider, type Route } from "./navigation";
+import { CertScreen } from "./screens/CertScreen";
 import { CheatScreen } from "./screens/CheatScreen";
 import { FaceIdScreen } from "./screens/FaceIdScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -99,6 +100,8 @@ function renderRoute(route: Route) {
       return <FaceIdScreen session={route.session} smena={route.smena} source={route.source} />;
     case "facecheck":
       return <FaceIdScreen />;
+    case "cert":
+      return <CertScreen session={route.session} smena={route.smena} />;
     case "remove":
       return <RemoveScreen smena={route.smena} />;
     case "cheat":

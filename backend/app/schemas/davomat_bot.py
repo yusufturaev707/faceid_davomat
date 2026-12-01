@@ -268,6 +268,39 @@ class BotMarkAttendanceResponse(BaseModel):
     message: str = ""
 
 
+# === JShShIR + rasm (yuz tekshiruvisiz davomat, `Student.is_cert`) ===
+
+
+class BotCertLookupResponse(BaseModel):
+    """«JShShIR + rasm» — 1-qadam: talabgorni smenada topish (yuz solishtirilmaydi).
+
+    `status` — `BotFaceVerifyResponse` dagi DB validatsiyasi bilan bir xil:
+    `in_smena`, `wrong_slot`, `not_in_session`, `applied`, `error`.
+    `photo_b64` — bazadagi (test uchun yuklangan) rasm: operator u nomzodniki
+    emasligini ko'rib turadi. `can_attend` — `in_smena` va hali kirmagan.
+    """
+
+    status: Literal["in_smena", "wrong_slot", "not_in_session", "applied", "error"]
+    can_attend: bool = False
+    fio: str | None = None
+    photo_b64: str | None = None
+    message: str = ""
+    slot: BotStudentSlot | None = None
+
+
+class BotCertAttendanceResponse(BaseModel):
+    """«JShShIR + rasm» — 2-qadam: suratga olingan nomzodni davomatga qo'shish.
+
+    `BotMarkAttendanceResponse` + `no_face` (suratda yuz aniqlanmadi — dalil
+    sifatida nomzod yuzi ko'rinishi shart).
+    """
+
+    status: Literal["ok", "already_entered", "applied", "not_found", "no_face", "error"]
+    student_id: int | None = None
+    log_id: int | None = None
+    message: str = ""
+
+
 # === Davomatdan olib tashlash (remove attendance) ===
 
 

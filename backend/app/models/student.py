@@ -34,6 +34,13 @@ class Student(Base):
             postgresql_where=text("is_changed_zone"),
             sqlite_where=text("is_changed_zone"),
         ),
+        # Admin «Sertifikat» filtri: JShShIR bilan qo'shilganlar ham sanoqli.
+        Index(
+            "ix_students_cert",
+            "session_smena_id",
+            postgresql_where=text("is_cert"),
+            sqlite_where=text("is_cert"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
@@ -105,3 +112,11 @@ class Student(Base):
     changed_zone: Mapped[int | None] = mapped_column(
         ForeignKey("zone.id", ondelete="SET NULL"), nullable=True, default=None
     )
+
+    # Yuz tekshiruvisiz, JShShIR bo'yicha davomatga qo'shilgan: bazadagi rasm
+    # nomzodniki emas (ota-onasi yoki boshqa odamning rasmi), shuning uchun
+    # operator JShShIR kiritib, nomzodni suratga olib qo'shgan. Yo'llar:
+    # desktop «JShShIR» oynasi (`/students/logs/bulk`, `is_cert=True`) va
+    # Mini App «JShShIR + rasm» (`/davomat-miniapp/cert-attendance`). Joriy
+    # davomatni tavsiflaydi: davomatdan olinganda False bo'ladi.
+    is_cert: Mapped[bool] = mapped_column(default=False, server_default=false())

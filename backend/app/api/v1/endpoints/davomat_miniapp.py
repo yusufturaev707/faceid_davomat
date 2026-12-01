@@ -26,6 +26,8 @@ Flow:
   6. `POST /face-verify` («GTSP + test») yoki `POST /face-verify-db`
      («Baza + test»: faqat JShShIR, bazadagi rasm) → `POST /mark-attendance`.
      `POST /face-check` — «Faqat GTSP» (testga bog'lanmagan).
+     `POST /cert-lookup` → `POST /cert-attendance` — «JShShIR + rasm»: bazadagi
+     rasm nomzodniki emas, yuz solishtirilmaydi (`Student.is_cert=True`).
   7. `POST /find-by-jshshir` → `POST /remove-attendance`.
   8. `GET  /reason-types`, `GET /reasons`, `POST /find-for-cheat` → `POST /cheating`.
 
@@ -54,6 +56,8 @@ from app.dependencies import API_KEY_HEADER, get_db
 from app.models.davomat_bot import DavomatBot
 from app.models.user import User
 from app.schemas.davomat_bot import (
+    BotCertAttendanceResponse,
+    BotCertLookupResponse,
     BotCheatResponse,
     BotFaceVerifyResponse,
     BotFindByJshshirResponse,
@@ -68,6 +72,8 @@ from app.schemas.davomat_bot import (
 from app.schemas.davomat_miniapp import (
     MiniAppAbsenteesRequest,
     MiniAppAbsenteesResponse,
+    MiniAppCertAttendanceRequest,
+    MiniAppCertLookupRequest,
     MiniAppCheatRequest,
     MiniAppFaceCheckRequest,
     MiniAppFaceCheckResponse,
@@ -549,6 +555,56 @@ def mark_attendance(
         region_id=ticket.region_id,
         selfie_b64=body.selfie_b64,
         verify_score=ticket.score,
+    )
+
+
+# ============================================================
+# JShShIR + rasm — yuz tekshiruvisiz davomat
+# ============================================================
+
+
+@router.post("/cert-lookup", response_model=BotCertLookupResponse)
+@limiter.limit("30/minute")
+def cert_lookup(
+    request: Request,
+    body: MiniAppCertLookupRequest,
+    op: MiniAppOperator = Depends(get_operator),
+    db: Session = Depends(get_db),
+):
+    """Talabgorni smenada topish + bazadagi rasmi (operator u nomzodniki
+    emasligini ko'radi). Yuz solishtirilmaydi, hech narsa yozilmaydi."""
+    return svc.cert_lookup(
+        db,
+        op.bot,
+        session_id=body.session_id,
+        session_smena_id=body.session_smena_id,
+        region_id=body.region_id,
+        jshshir=body.jshshir,
+    )
+
+
+@router.post("/cert-attendance", response_model=BotCertAttendanceResponse)
+@limiter.limit("30/minute")
+def cert_attendance(
+    request: Request,
+    body: MiniAppCertAttendanceRequest,
+    op: MiniAppOperator = Depends(get_operator),
+    db: Session = Depends(get_db),
+):
+    """Suratga olingan nomzodni yuz tekshiruvisiz davomatga qo'shish.
+
+    Chipta yo'q — bu yo'lda server tasdiqlaydigan yuz tekshiruvi yo'q, javobgar
+    operator. Shuning uchun: suratda yuz bo'lishi shart, surat `StudentLog` ga
+    yoziladi va `Student.is_cert=True` — admin ularni alohida ko'radi.
+    """
+    return svc.cert_attendance(
+        db,
+        op.bot,
+        student_id=body.student_id,
+        session_smena_id=body.session_smena_id,
+        region_id=body.region_id,
+        jshshir=body.jshshir,
+        selfie_b64=body.selfie_b64,
     )
 
 

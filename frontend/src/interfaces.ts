@@ -956,6 +956,9 @@ export interface StudentResponse {
   changed_zone: number | null;
   last_zone_name: string | null;
   changed_zone_name: string | null;
+  // Yuz tekshiruvisiz, JShShIR bo'yicha davomatga qo'shilgan (bazadagi rasm nomzodniki
+  // emas): desktop «JShShIR» oynasi yoki Mini App «JShShIR + rasm». Davomatdan olinsa tushadi.
+  is_cert: boolean;
   ps_data: StudentPsDataResponse | null;
 }
 

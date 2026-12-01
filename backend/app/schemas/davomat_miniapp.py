@@ -161,6 +161,30 @@ class MiniAppMarkAttendanceRequest(BaseModel):
     selfie_b64: str = Field(..., min_length=1, max_length=B64_IMAGE_MAX_LEN)
 
 
+class MiniAppCertLookupRequest(BaseModel):
+    """«JShShIR + rasm» — 1-qadam: talabgorni smenada topish (rasm kerak emas)."""
+
+    session_id: int
+    session_smena_id: int
+    region_id: int | None = None
+    jshshir: str = Field(..., pattern=r"^\d{14}$")
+
+
+class MiniAppCertAttendanceRequest(BaseModel):
+    """«JShShIR + rasm» — 2-qadam: yuz tekshiruvisiz davomatga qo'shish.
+
+    `student_id` — 1-qadam javobidagi `slot.student_id`; server JShShIR, smena,
+    region va ariza qoidalarini qayta tekshiradi. `selfie_b64` — nomzodning
+    surati (dalil): unda yuz bo'lishi shart, `StudentLog` ga yoziladi.
+    """
+
+    student_id: int
+    session_smena_id: int
+    region_id: int | None = None
+    jshshir: str = Field(..., pattern=r"^\d{14}$")
+    selfie_b64: str = Field(..., min_length=1, max_length=B64_IMAGE_MAX_LEN)
+
+
 class MiniAppFindByJshshirRequest(BaseModel):
     session_smena_id: int
     region_id: int | None = None

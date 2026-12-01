@@ -20,6 +20,8 @@ from app.core.telegram_webapp import sign_init_data
 from app.dependencies import get_db
 from app.main import app
 from app.schemas.davomat_bot import (
+    BotCertAttendanceResponse,
+    BotCertLookupResponse,
     BotFaceVerifyResponse,
     BotMarkAttendanceResponse,
     BotStudentSlot,
@@ -447,3 +449,77 @@ def test_face_check_requires_registered_operator(api, operator, monkeypatch):
         json={"ps_ser": "AD", "ps_num": "1", "jshshir": "12345678901234", "selfie_b64": "x"},
     )
     assert r.status_code == 403
+
+
+# ── «JShShIR + rasm» (yuz tekshiruvisiz, `Student.is_cert`) ─────────
+
+
+def _cert(api, path: str, telegram_id: int = TELEGRAM_ID, **overrides):
+    body = {"session_smena_id": 7, "region_id": 3, "jshshir": "12345678901234"}
+    if path == "cert-lookup":
+        body["session_id"] = 1
+    else:
+        body.update(student_id=1001, selfie_b64=SELFIE_B64)
+    body.update(overrides)
+    return api.post(f"/api/v1/davomat-miniapp/{path}", headers=_auth(telegram_id), json=body)
+
+
+def test_cert_lookup_passes_identity_to_service(api, operator, monkeypatch):
+    captured = {}
+
+    def fake_lookup(_db, bot, **kwargs):
+        captured.update(kwargs, bot=bot)
+        return BotCertLookupResponse(
+            status="in_smena", can_attend=True, fio="Aliyev Ali", photo_b64="cGhvdG8=",
+            slot=BotStudentSlot(student_id=1001, fio="Aliyev Ali"),
+        )
+
+    monkeypatch.setattr(endpoint.svc, "cert_lookup", fake_lookup)
+    r = _cert(api, "cert-lookup")
+    assert r.status_code == 200, r.text
+    assert captured == {"session_id": 1, "session_smena_id": 7, "region_id": 3,
+                        "jshshir": "12345678901234", "bot": operator}
+    body = r.json()
+    assert (body["status"], body["can_attend"], body["slot"]["student_id"]) == ("in_smena", True, 1001)
+    assert "verify_ticket" not in body   # yuz tekshirilmadi — chipta yo'q
+
+
+def test_cert_attendance_passes_selfie_and_student(api, operator, monkeypatch):
+    captured = {}
+
+    def fake_attend(_db, bot, **kwargs):
+        captured.update(kwargs, bot=bot)
+        return BotCertAttendanceResponse(status="ok", student_id=1001, log_id=5)
+
+    monkeypatch.setattr(endpoint.svc, "cert_attendance", fake_attend)
+    monkeypatch.setattr(endpoint.svc, "mark_attendance", pytest.fail)
+    r = _cert(api, "cert-attendance")
+    assert r.status_code == 200, r.text
+    assert captured["student_id"] == 1001 and captured["selfie_b64"] == SELFIE_B64
+    assert captured["jshshir"] == "12345678901234" and captured["bot"] is operator
+    assert r.json()["status"] == "ok"
+
+
+def test_cert_attendance_reports_no_face(api, operator, monkeypatch):
+    monkeypatch.setattr(
+        endpoint.svc, "cert_attendance",
+        lambda *_a, **_k: BotCertAttendanceResponse(status="no_face", message="Suratda yuz aniqlanmadi."),
+    )
+    r = _cert(api, "cert-attendance")
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "no_face"
+
+
+def test_cert_endpoints_validate_input(api, operator, monkeypatch):
+    monkeypatch.setattr(endpoint.svc, "cert_lookup", pytest.fail)
+    monkeypatch.setattr(endpoint.svc, "cert_attendance", pytest.fail)
+    assert _cert(api, "cert-lookup", jshshir="123").status_code == 422
+    assert _cert(api, "cert-attendance", jshshir="123").status_code == 422
+    assert _cert(api, "cert-attendance", selfie_b64="").status_code == 422
+
+
+def test_cert_endpoints_require_registered_operator(api, operator, monkeypatch):
+    monkeypatch.setattr(endpoint.svc, "cert_lookup", pytest.fail)
+    monkeypatch.setattr(endpoint.svc, "cert_attendance", pytest.fail)
+    assert _cert(api, "cert-lookup", telegram_id=999).status_code == 403
+    assert _cert(api, "cert-attendance", telegram_id=999).status_code == 403

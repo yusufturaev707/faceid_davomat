@@ -43,6 +43,8 @@ from app.models.test_session import TestSession
 from app.models.test_session_smena import TestSessionSmena
 from app.models.zone import Zone
 from app.schemas.davomat_bot import (
+    BotCertAttendanceResponse,
+    BotCertLookupResponse,
     BotCheatResponse,
     BotFaceVerifyResponse,
     BotFindByJshshirResponse,
@@ -773,8 +775,12 @@ def mark_attendance(
     region_id: int | None,
     selfie_b64: str | None,
     verify_score: int,
+    is_cert: bool = False,
 ) -> BotMarkAttendanceResponse:
     """Tasdiqlangan talabani davomatga qo'shish.
+
+    `is_cert=True` — yuz tekshiruvisiz, JShShIR bo'yicha qo'shish
+    (`cert_attendance`): `Student.is_cert=True` ham yoziladi.
 
     - `Student.is_entered=True` qiladi.
     - `StudentLog` ni UPSERT qiladi (`student_id` unique):
@@ -866,6 +872,8 @@ def mark_attendance(
                 log.score = verify_score
 
         student.is_entered = True
+        if is_cert:
+            student.is_cert = True
         db.flush()
         db.commit()
         db.refresh(log)
@@ -879,10 +887,11 @@ def mark_attendance(
         )
 
     logger.info(
-        "Bot mark-attendance OK: telegram_id=%s, student_id=%s, log_id=%s",
+        "Bot mark-attendance OK: telegram_id=%s, student_id=%s, log_id=%s, cert=%s",
         bot.telegram_id,
         student.id,
         log.id,
+        is_cert,
     )
     # Desktop sinxronizatsiyasi bilan bir xil: kirgan nomzodning kompyuteri
     # Proctoring'da bron qilinadi (commit'dan keyin, fon task'ida).
@@ -895,6 +904,156 @@ def mark_attendance(
         log_id=int(log.id),
         message="Talabgor davomatga qo'shildi",
     )
+
+
+# ============================================================
+# JShShIR + rasm — yuz tekshiruvisiz davomat (`Student.is_cert`)
+# ============================================================
+#
+# Bazadagi rasm nomzodniki bo'lmasa (ota-onasi yoki boshqa odamning rasmi)
+# «Baza + test» ham, «GTSP + test» ham uni o'tkazmaydi yoki noto'g'ri odamni
+# tasdiqlaydi. Operator JShShIR kiritadi, nomzodni suratga oladi va o'zi
+# tasdiqlab qo'shadi — desktop «JShShIR» oynasidagi qo'lda qo'shishning Mini App
+# ko'rinishi. Yuz solishtirilmaydi; o'rniga: smena/region/ariza qoidalari
+# `face_verify` bilan bir xil, suratda yuz bo'lishi shart (dalil),
+# `StudentLog` ga surat yoziladi va `Student.is_cert=True` — admin ularni
+# alohida ko'radi va filtrlaydi.
+
+
+def cert_lookup(
+    db: Session,
+    bot: DavomatBot,
+    *,
+    session_id: int,
+    session_smena_id: int,
+    region_id: int | None,
+    jshshir: str,
+) -> BotCertLookupResponse:
+    """1-qadam: talabgorni tanlangan smenada topish + bazadagi rasmi."""
+    region_filter = ensure_region_assigned(bot, region_id)
+    jshshir = (jshshir or "").strip()
+
+    rejected, matched = _find_smena_student(
+        db,
+        session_id=session_id,
+        session_smena_id=session_smena_id,
+        region_filter=region_filter,
+        jshshir=jshshir,
+    )
+    if rejected is not None:
+        return BotCertLookupResponse(
+            status=rejected.status,
+            message=rejected.message,
+            fio=rejected.slot.fio if rejected.slot else None,
+            slot=rejected.slot,
+        )
+
+    stu = matched[0]
+    slot = _build_slot(*matched)
+    _embedding, ps_img = _load_stored_face(db, int(stu.id))
+    already_entered = bool(stu.is_entered)
+    return BotCertLookupResponse(
+        status="in_smena",
+        can_attend=not already_entered,
+        fio=slot.fio,
+        photo_b64=base64.b64encode(ps_img).decode("ascii") if ps_img else None,
+        message=(
+            "Talabgor allaqachon davomatga qo'shilgan"
+            if already_entered
+            else "Talabgor shu smenada. Uni suratga olib, davomatga qo'shing."
+        ),
+        slot=slot,
+    )
+
+
+def _selfie_face_error(selfie_b64: str) -> str | None:
+    """Suratda yuz bormi — `None` (bor) yoki operatorga ko'rsatiladigan xabar.
+
+    Faqat yuz BOR-YO'QLIGI: bir nechta yuz rad etilmaydi (imtihon zalida orqada
+    odamlar tushib qolishi tabiiy), solishtirish ham yo'q.
+    """
+    from app.services.face_service import detect_faces
+    from app.services.image_decoder import decode_base64_image
+
+    try:
+        img_bgr, _ = decode_base64_image(selfie_b64)
+    except HTTPException as e:
+        return str(e.detail)
+    if not detect_faces(img_bgr):
+        return "Suratda yuz aniqlanmadi. Nomzod yuzi to'liq ko'rinadigan qilib qayta suratga oling."
+    return None
+
+
+def cert_attendance(
+    db: Session,
+    bot: DavomatBot,
+    *,
+    student_id: int,
+    session_smena_id: int,
+    region_id: int | None,
+    jshshir: str,
+    selfie_b64: str,
+) -> BotCertAttendanceResponse:
+    """2-qadam: suratga olingan nomzodni yuz tekshiruvisiz davomatga qo'shish.
+
+    Klientga ishonilmaydi: talabgor JShShIR'i so'rovdagi bilan mos bo'lishi,
+    smena/region/ariza/«allaqachon kirgan» qoidalari esa `mark_attendance`
+    da qayta tekshiriladi. Qimmat yuz detektsiyasi arzon tekshiruvlardan keyin.
+    """
+    ensure_region_assigned(bot, region_id)
+
+    student = db.get(Student, student_id)
+    if student is None or (student.imei or "") != (jshshir or "").strip():
+        return BotCertAttendanceResponse(
+            status="not_found",
+            message="Talabgor topilmadi yoki JShShIR mos emas",
+        )
+    if int(student.session_smena_id) != int(session_smena_id):
+        return BotCertAttendanceResponse(
+            status="not_found",
+            student_id=student.id,
+            message="Talabgor tanlangan smenaga tegishli emas",
+        )
+    if student.is_entered:
+        return BotCertAttendanceResponse(
+            status="already_entered",
+            student_id=student.id,
+            message="Talabgor allaqachon davomatga qo'shilgan",
+        )
+
+    # Detektsiya davomida pool ulanishini band qilib turmaymiz.
+    db.rollback()
+    try:
+        face_error = _selfie_face_error(selfie_b64)
+    except Exception as e:
+        logger.error("cert-attendance yuz detektsiyasi xatoligi: %s", e)
+        return BotCertAttendanceResponse(
+            status="error",
+            student_id=student_id,
+            message=f"Suratni tekshirishda xatolik: {e}",
+        )
+    if face_error:
+        return BotCertAttendanceResponse(
+            status="no_face", student_id=student_id, message=face_error
+        )
+
+    logger.info(
+        "Bot cert-attendance: telegram_id=%s, student_id=%s, smena=%s",
+        bot.telegram_id,
+        student_id,
+        session_smena_id,
+    )
+    result = mark_attendance(
+        db,
+        bot,
+        student_id=student_id,
+        session_smena_id=session_smena_id,
+        region_id=region_id,
+        selfie_b64=selfie_b64,
+        verify_score=0,
+        is_cert=True,
+    )
+    return BotCertAttendanceResponse(**result.model_dump())
 
 
 # ============================================================
@@ -1002,7 +1161,8 @@ def remove_attendance(
 ) -> BotRemoveAttendanceResponse:
     """Tasdiqlangan talabgorni davomatdan olib tashlash.
 
-    Faqat `Student.is_entered` `True → False` ga o'zgartiriladi. StudentLog
+    Faqat `Student.is_entered` `True → False` ga o'zgartiriladi (unga bog'liq
+    `is_cert` ham tushadi — u joriy davomatni tavsiflaydi). StudentLog
     yozuvi tegilmaydi — tarixiy ma'lumotlar (first_captured, score, ...) saqlanadi.
     Talabgor keyinroq qayta qo'shilsa, `last_captured`/`last_enter_time` yangilanadi.
     """
@@ -1039,6 +1199,7 @@ def remove_attendance(
 
     try:
         student.is_entered = False
+        student.is_cert = False
         db.commit()
     except Exception as e:
         db.rollback()

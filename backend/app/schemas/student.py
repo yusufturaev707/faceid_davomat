@@ -205,6 +205,9 @@ class StudentResponse(BaseModel):
     changed_zone: int | None = None
     last_zone_name: str | None = None
     changed_zone_name: str | None = None
+    # Yuz tekshiruvisiz, JShShIR bo'yicha davomatga qo'shilgan (bazadagi rasm
+    # nomzodniki emas) — desktop «JShShIR» oynasi yoki Mini App «JShShIR + rasm».
+    is_cert: bool = False
     ps_data: StudentPsDataResponse | None = None
 
     model_config = {"from_attributes": True}
@@ -422,6 +425,9 @@ class StudentLogBulkItem(BaseModel):
     score: int = 0
     max_score: int = 0
     is_check_hand: bool = False
+    # Desktop «JShShIR» oynasida yuz tekshiruvisiz qo'shilgan (bazadagi rasm
+    # nomzodniki emas) → `Student.is_cert=True`. Eski clientlar yubormaydi.
+    is_cert: bool = False
     ip_address: str | None = None
     mac_address: str | None = Field(default=None, max_length=17)
     # Rejection

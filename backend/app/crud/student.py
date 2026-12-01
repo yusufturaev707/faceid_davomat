@@ -157,6 +157,7 @@ def _student_to_dict(
         "is_changed_zone": student.is_changed_zone,
         "last_zone": student.last_zone,
         "changed_zone": student.changed_zone,
+        "is_cert": student.is_cert,
     }
     if ps_data:
         ps_dict: dict = {
@@ -267,6 +268,7 @@ def _student_filter_conditions(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
 ) -> list:
     """Build the list of WHERE conditions shared by list / bulk queries.
@@ -316,6 +318,8 @@ def _student_filter_conditions(
         conditions.append(Student.is_applied == is_applied)
     if is_changed_zone is not None:
         conditions.append(Student.is_changed_zone == is_changed_zone)
+    if is_cert is not None:
+        conditions.append(Student.is_cert == is_cert)
     if search:
         pattern = f"%{search}%"
         conditions.append(
@@ -348,6 +352,7 @@ def get_filtered_student_ids(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
 ) -> list[int]:
     """Filtr/qidiruv shartlariga mos BARCHA student id'larini qaytaradi.
@@ -374,6 +379,7 @@ def get_filtered_student_ids(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     stmt = (
@@ -439,6 +445,7 @@ def get_filtered_students(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
     limit: int | None = None,
 ) -> list[dict]:
@@ -468,6 +475,7 @@ def get_filtered_students(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     for condition in conditions:
@@ -522,6 +530,7 @@ def get_students_paginated(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
 ) -> tuple[list[dict], int]:
     stmt = _build_student_query().order_by(Student.id.desc())
@@ -565,6 +574,7 @@ def get_students_paginated(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     for condition in conditions:
@@ -753,6 +763,9 @@ def update_student(db: Session, student_id: int, data: StudentUpdate) -> Student
     if not student.is_changed_zone:
         student.last_zone = None
         student.changed_zone = None
+    # `is_cert` joriy davomatni tavsiflaydi — kelmagan nomzodda ma'nosiz.
+    if not student.is_entered:
+        student.is_cert = False
     # Update or create ps_data if provided
     if ps_data_update:
         if ps_data:
@@ -787,8 +800,9 @@ def remove_student_attendance(
     """Davomatdan olish — talabaning `is_entered` bayrog'ini False qiladi.
 
     Desktop operatori noto'g'ri qo'shilgan davomatni bekor qilganda ishlatiladi.
-    Faqat `is_entered` o'zgaradi; boshqa holatlar (is_cheating, loglar)ga
-    tegilmaydi — atayin minimal va bashorat qilinadigan operatsiya.
+    Faqat `is_entered` (va unga bog'liq `is_cert`) o'zgaradi; boshqa holatlar
+    (is_cheating, loglar)ga tegilmaydi — atayin minimal va bashorat qilinadigan
+    operatsiya.
 
     Qaytaradi: `(student, was_entered)` — `was_entered` operatsiyadan OLDIN
     talaba davomatda bo'lgan-bo'lmaganini bildiradi (idempotent: allaqachon
@@ -797,8 +811,9 @@ def remove_student_attendance(
     if not student:
         return None, False
     was_entered = bool(student.is_entered)
-    if was_entered:
+    if was_entered or student.is_cert:
         student.is_entered = False
+        student.is_cert = False
         db.commit()
         db.refresh(student)
     return student, was_entered
@@ -1318,6 +1333,12 @@ def bulk_create_student_logs(
             else:
                 if not student.is_entered:
                     student.is_entered = True
+
+            # Desktop «JShShIR» oynasi: yuz tekshiruvisiz qo'shilgan. Faqat
+            # yoqiladi — keyingi (oddiy) qayta yuborishlar uni o'chirmaydi;
+            # o'chiradigan yo'l — davomatdan olish.
+            if item.is_cert and not student.is_cert:
+                student.is_cert = True
 
             db.flush()
             sp.commit()

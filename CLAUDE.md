@@ -157,6 +157,17 @@ clears both zones whenever the flag ends up False. The filter must stay in every
 (list, export, GTSP bulk, reassign bulk, gender report) — FastAPI drops unknown query params silently, so a bulk action
 would otherwise hit rows the table did not show (`tests/integration/test_student_changed_zone_admin_api.py`).
 
+**`students.is_cert`** («JShShIR bilan kirgan»): attendance added *without* a face check because the session's stored
+photo is not the candidate's (a parent's or someone else's). Two writers: the desktop «JShShIR» modal
+(`StudentLogBulkItem.is_cert` → `bulk_create_student_logs` only ever *raises* it, so ordinary re-sends never clear it)
+and Mini App «JShShIR + rasm» (`/cert-lookup` → `/cert-attendance`, `services/davomat_bot_service.cert_*`): same
+smena/region/ariza rules as `face-verify`, no ticket (nothing server-verified to sign), the selfie must contain a face
+(`detect_faces`, run after the cheap checks, outside the DB transaction), it is stored in `StudentLog`, then
+`mark_attendance(is_cert=True)`. The flag describes the *current* attendance: every removal path (desktop
+`/students/{id}/remove-attendance`, bot/Mini App `remove-attendance`, admin edit leaving `is_entered=False`) clears it.
+Admin StudentsPage: «JShShIR bilan kirgan» filter, table dot and detail badge — the filter is in every
+`buildFilterParams` consumer like `is_changed_zone`. Partial index `ix_students_cert`.
+
 **Server monitoring** (`endpoints/server_monitor.py` + `services/server_monitor.py`, frontend
 `/server-monitor`): CPU/RAM/disk/network via `psutil`, `systemctl show` for `MONITOR_SYSTEMD_UNITS`,
 `pg_stat_*`, Redis `INFO` + Celery queue lengths, Celery `inspect`, log tails from `MONITOR_LOG_DIRS`

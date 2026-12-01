@@ -90,6 +90,8 @@ export default function StudentsPage() {
   const [filterApplied, setFilterApplied] = useState<string>("");
   // Desktop 1x1 «Hududni o'zgartirish» bilan boshqa binoga ko'chirilganlar
   const [filterChangedZone, setFilterChangedZone] = useState<string>("");
+  // Yuz tekshiruvisiz, JShShIR bo'yicha davomatga qo'shilganlar (is_cert)
+  const [filterCert, setFilterCert] = useState<string>("");
   const [showFilters, setShowFilters] = useState(false);
 
   // Lookup data
@@ -234,6 +236,8 @@ export default function StudentsPage() {
     if (filterApplied === "false") params.is_applied = false;
     if (filterChangedZone === "true") params.is_changed_zone = true;
     if (filterChangedZone === "false") params.is_changed_zone = false;
+    if (filterCert === "true") params.is_cert = true;
+    if (filterCert === "false") params.is_cert = false;
     return params;
   }, [
     search,
@@ -256,6 +260,7 @@ export default function StudentsPage() {
     filterReady,
     filterApplied,
     filterChangedZone,
+    filterCert,
   ]);
 
   const fetchData = useCallback(async () => {
@@ -403,6 +408,7 @@ export default function StudentsPage() {
     setFilterReady("");
     setFilterApplied("");
     setFilterChangedZone("");
+    setFilterCert("");
     setPage(1);
   };
 
@@ -425,7 +431,8 @@ export default function StudentsPage() {
     filterImage ||
     filterReady ||
     filterApplied ||
-    filterChangedZone;
+    filterChangedZone ||
+    filterCert;
 
   const activeFilterCount = [
     filterTestId,
@@ -445,6 +452,7 @@ export default function StudentsPage() {
     filterReady,
     filterApplied,
     filterChangedZone,
+    filterCert,
   ].filter(Boolean).length;
 
   // Bulk amallar va «Gender info» faqat test tanlanganda (majburiy filtr).
@@ -1198,6 +1206,18 @@ export default function StudentsPage() {
                     { value: "false", label: "Yo'q" },
                   ]}
                 />
+                <FilterSelect
+                  label="JShShIR bilan kirgan"
+                  value={filterCert}
+                  onChange={(v) => {
+                    setFilterCert(v);
+                    setPage(1);
+                  }}
+                  options={[
+                    { value: "true", label: "Ha" },
+                    { value: "false", label: "Yo'q" },
+                  ]}
+                />
               </div>
             </div>
           )}
@@ -1243,6 +1263,7 @@ export default function StudentsPage() {
                     <TH>Smena</TH>
                     <TH>Guruh</TH>
                     <TH align="center">Hudud o'zg.</TH>
+                    <TH align="center">JShShIR bilan</TH>
                     <TH align="center">Chetlatish</TH>
                     <TH align="center">Keldi</TH>
                   </tr>
@@ -1301,6 +1322,14 @@ export default function StudentsPage() {
                               ? `Hududi o'zgargan: ${s.last_zone_name || "—"} → ${s.changed_zone_name || "—"}`
                               : undefined
                           }
+                        />
+                      </TD>
+                      <TD align="center">
+                        <StatusDot
+                          active={s.is_cert}
+                          color="teal"
+                          title="JShShIR bilan kirgan"
+                          hint={s.is_cert ? CERT_HINT : undefined}
                         />
                       </TD>
                       <TD align="center">
@@ -1468,7 +1497,22 @@ export default function StudentsPage() {
                       active={selected.is_changed_zone}
                       on="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300"
                     />
+                    <Badge
+                      label="JShShIR bilan kirgan"
+                      active={selected.is_cert}
+                      on="bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300"
+                    />
                   </div>
+                  {selected.is_cert && (
+                    <div className="mt-3 px-3 py-2 bg-teal-50 dark:bg-teal-900/15 border border-teal-200 dark:border-teal-800/40 rounded-lg">
+                      <p className="text-[0.625rem] uppercase tracking-wider text-teal-600 dark:text-teal-400 font-semibold mb-1">
+                        JShShIR bilan kirgan
+                      </p>
+                      <p className="text-xs text-teal-900 dark:text-teal-200 break-words">
+                        {CERT_HINT}
+                      </p>
+                    </div>
+                  )}
                   {selected.is_changed_zone && (
                     <div className="mt-3 px-3 py-2 bg-indigo-50 dark:bg-indigo-900/15 border border-indigo-200 dark:border-indigo-800/40 rounded-lg space-y-1">
                       <p className="text-[0.625rem] uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-semibold">
@@ -2478,6 +2522,11 @@ function TD({
   );
 }
 
+// `is_cert` izohi — jadval tooltip'i va detail kartasi uchun bitta matn.
+const CERT_HINT =
+  "Davomatga yuz tekshiruvisiz, JShShIR bo'yicha qo'shilgan: bazadagi rasm nomzodniki emas " +
+  "(ota-onasi yoki boshqa odamning rasmi). Operator nomzodni suratga olgan — surat davomat logida.";
+
 function StatusDot({
   active,
   color,
@@ -2494,6 +2543,7 @@ function StatusDot({
     orange: "bg-orange-500",
     green: "bg-emerald-500",
     indigo: "bg-indigo-500",
+    teal: "bg-teal-500",
   };
   return (
     <span

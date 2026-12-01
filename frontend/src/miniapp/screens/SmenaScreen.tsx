@@ -4,6 +4,7 @@ import { AttendanceSummary } from "../components/AttendanceSummary";
 import {
   Ban,
   BarChart,
+  Camera,
   Database,
   FileDown,
   ScanFace,
@@ -51,7 +52,7 @@ export function SmenaScreen({ session, smena }: { session: ReadySession; smena: 
 
       <Section
         title="Face ID"
-        footer="«+ test» — talabgor shu smenada ekani tekshiriladi va davomatga qo'shish mumkin. «Baza» — test uchun yuklangan rasm, «GTSP» — pasport bo'yicha davlat bazasidagi rasm."
+        footer="«+ test» — talabgor shu smenada ekani tekshiriladi va davomatga qo'shish mumkin. «Baza» — test uchun yuklangan rasm, «GTSP» — pasport bo'yicha davlat bazasidagi rasm. «JShShIR + rasm» — yuz solishtirilmaydi, admin panelda alohida belgilanadi."
       >
         <Row
           icon={<ScanFace />}
@@ -65,6 +66,13 @@ export function SmenaScreen({ session, smena }: { session: ReadySession; smena: 
           title="Baza + test"
           subtitle="Faqat JShShIR + selfi → bazadagi rasm, smena tekshiruvi, davomat"
           onClick={() => nav.push({ name: "faceid", session, smena, source: "db" })}
+        />
+        <Row
+          icon={<Camera />}
+          tone="warning"
+          title="JShShIR + rasm"
+          subtitle="Bazadagi rasm nomzodniki emas → yuz solishtirmasdan, suratga olib davomatga qo'shish"
+          onClick={() => nav.push({ name: "cert", session, smena })}
         />
         <Row
           icon={<UserCheck />}

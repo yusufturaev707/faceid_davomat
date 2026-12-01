@@ -29,6 +29,8 @@ export type Route =
   | { name: "stats"; session: ReadySession; scope: StatsScope }
   /** `source` berilmasa — «GTSP + test». */
   | { name: "faceid"; session: ReadySession; smena: SmenaInfo; source?: FaceIdSource }
+  /** «JShShIR + rasm» — bazadagi rasm nomzodniki emas, yuz solishtirilmaydi. */
+  | { name: "cert"; session: ReadySession; smena: SmenaInfo }
   /** «Faqat GTSP» — test sessiyasiga bog'lanmagan Face ID. */
   | { name: "facecheck" }
   | { name: "remove"; session: ReadySession; smena: SmenaInfo }

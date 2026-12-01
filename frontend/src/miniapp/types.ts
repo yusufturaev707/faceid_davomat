@@ -178,6 +178,28 @@ export interface MarkAttendanceResponse {
   message: string;
 }
 
+/**
+ * «JShShIR + rasm» — bazadagi rasm nomzodniki emas (ota-onasi yoki boshqa odamniki):
+ * yuz solishtirilmaydi, nomzod suratga olinib davomatga qo'shiladi (`Student.is_cert`).
+ * 1-qadam: talabgorni smenada topish. `photo_b64` — bazadagi rasm (operator ko'rib turadi).
+ */
+export interface CertLookupResponse {
+  status: "in_smena" | "wrong_slot" | "not_in_session" | "applied" | "error";
+  can_attend: boolean;
+  fio: string | null;
+  photo_b64: string | null;
+  message: string;
+  slot: StudentSlot | null;
+}
+
+/** 2-qadam natijasi. `no_face` — suratda yuz aniqlanmadi, qayta suratga olish kerak. */
+export interface CertAttendanceResponse {
+  status: "ok" | "already_entered" | "applied" | "not_found" | "no_face" | "error";
+  student_id: number | null;
+  log_id: number | null;
+  message: string;
+}
+
 export interface FindByJshshirResponse {
   status: "ok" | "not_found" | "error";
   matches: StudentSlot[];

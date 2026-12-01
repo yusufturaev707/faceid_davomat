@@ -18,10 +18,11 @@
  *  - "Keyingi talabgor" — navbatdagi talabgorga bir bosishda o'tish.
  */
 
-import { useRef, useState, type ReactElement, type RefObject } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { api, ApiError } from "../api";
-import { Camera, ImageIcon, Pencil, QrCode, ScanFace } from "../components/icons";
+import { Camera, ImageIcon, Pencil, QrCode } from "../components/icons";
 import { QrCamera } from "../components/QrCamera";
+import { SelfiePicker } from "../components/SelfiePicker";
 import { StudentSlotSection } from "../components/StudentSlot";
 import {
   Button,
@@ -51,7 +52,7 @@ import type {
   SmenaInfo,
 } from "../types";
 import { formatDay } from "../utils/format";
-import { prepareImage, QR_IMAGE_OPTIONS, SELFIE_OPTIONS, type PreparedImage } from "../utils/image";
+import { prepareImage, QR_IMAGE_OPTIONS, type PreparedImage } from "../utils/image";
 import {
   isValidJshshir,
   looksLikeIdCardQr,
@@ -549,78 +550,18 @@ function SelfieStep({
   onEditPassport: () => void;
   onVerify: () => void;
 }) {
-  const toast = useToast();
-  const cameraInput = useRef<HTMLInputElement>(null);
-  const galleryInput = useRef<HTMLInputElement>(null);
   const [processing, setProcessing] = useState(false);
-
-  const onFile = async (file: File | undefined) => {
-    if (!file) return;
-    setProcessing(true);
-    try {
-      onSelfie(await prepareImage(file, SELFIE_OPTIONS));
-    } catch (err) {
-      toast((err as Error).message, "destructive");
-    } finally {
-      setProcessing(false);
-    }
-  };
-
-  const fileInput = (ref: RefObject<HTMLInputElement>, capture: boolean) => (
-    <input
-      ref={ref}
-      type="file"
-      accept="image/*"
-      {...(capture ? { capture: "user" as const } : {})}
-      className="hidden"
-      onChange={(e) => {
-        void onFile(e.target.files?.[0]);
-        e.target.value = "";
-      }}
-    />
-  );
 
   return (
     <>
       <PassportSummary passport={passport} onEdit={verifying ? undefined : onEditPassport} />
 
-      <Section title="Talabgor selfisi" footer="Yorug' joyda, yuz to'liq va to'g'ri ko'rinadigan qilib oling.">
-        {selfie ? (
-          <div className="p-3">
-            <img
-              src={selfie.dataUrl}
-              alt="Selfi"
-              className="mx-auto aspect-[3/4] w-full max-w-[200px] rounded-xl object-cover"
-            />
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-tg-hint">
-            {processing ? <Spinner /> : <ScanFace width={40} height={40} />}
-            <p className="text-[14px]">{processing ? "Rasm tayyorlanmoqda..." : "Selfi hali olinmagan"}</p>
-          </div>
-        )}
-      </Section>
-
-      <div className="grid grid-cols-2 gap-3">
-        <Button
-          variant="secondary"
-          onClick={() => cameraInput.current?.click()}
-          disabled={verifying || processing}
-          icon={<Camera width={20} height={20} />}
-        >
-          {selfie ? "Qayta olish" : "Kamera"}
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() => galleryInput.current?.click()}
-          disabled={verifying || processing}
-          icon={<ImageIcon width={20} height={20} />}
-        >
-          Galereya
-        </Button>
-      </div>
-      {fileInput(cameraInput, true)}
-      {fileInput(galleryInput, false)}
+      <SelfiePicker
+        selfie={selfie}
+        onSelfie={onSelfie}
+        disabled={verifying}
+        onProcessingChange={setProcessing}
+      />
 
       <MainButton
         text={verifying ? "Yuz solishtirilmoqda..." : "Tekshirish"}

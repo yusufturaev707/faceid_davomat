@@ -540,6 +540,11 @@ def list_applied_students(
     Foydalanuvchi region'i `current_user.zone.region_id` orqali aniqlanadi.
     Talaba `zone.region_id` shu region'ga teng bo'lgan barcha studentlar
     qaytariladi (zone foydalanuvchi zonasi bo'lishi shart emas).
+
+    Tartib: test sanasi → smena (`smena.number`) → bino (`zone.number`, keyin
+    nomi) → familiya, ism, otasining ismi. Desktop jadvali shu tartibda
+    ko'rsatadi (o'zi saralamaydi), shuning uchun eski client'lar ham yangi
+    tartibni backend yangilanishi bilan oladi.
     """
     from sqlalchemy import select as sa_select
 
@@ -583,7 +588,16 @@ def list_applied_students(
             Zone.region_id == int(user_region_id),
             StudentModel.is_applied.is_(True),
         )
-        .order_by(StudentModel.last_name, StudentModel.first_name)
+        .order_by(
+            StudentModel.e_date,
+            Smena.number,
+            Zone.number,
+            Zone.name,
+            StudentModel.last_name,
+            StudentModel.first_name,
+            StudentModel.middle_name,
+            StudentModel.id,
+        )
     )
 
     rows = db.execute(stmt).all()
@@ -1186,6 +1200,7 @@ def list_students(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_READ.code)),
@@ -1215,6 +1230,7 @@ def list_students(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     return StudentListResponse(
@@ -1277,6 +1293,7 @@ def export_students(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_READ.code)),
@@ -1321,6 +1338,7 @@ def export_students(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
         limit=cap + 1,
     )
@@ -1392,6 +1410,7 @@ def _gender_report_filters(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
 ) -> dict:
     """`GET /students` dagi qo'shimcha filtrlar (test va sanadan tashqari)."""
@@ -1413,6 +1432,7 @@ def _gender_report_filters(
         "is_ready": is_ready,
         "is_applied": is_applied,
         "is_changed_zone": is_changed_zone,
+        "is_cert": is_cert,
         "search": search or None,
     }
 
@@ -1612,7 +1632,7 @@ def remove_student_attendance_endpoint(
 
     Desktop operatori (STUDENT_LOG_CREATE ruxsati — davomat loglarini
     yaratuvchi) noto'g'ri qo'shilgan davomatni bekor qilishi uchun. Faqat
-    `is_entered` o'zgaradi. Talaba topilmasa 404."""
+    `is_entered` va unga bog'liq `is_cert` o'zgaradi. Talaba topilmasa 404."""
     student, was_entered = remove_student_attendance(db, student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Talaba topilmadi")
@@ -1800,6 +1820,7 @@ def fetch_gtsp_bulk(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_FETCH_GTSP.code)),
@@ -1851,6 +1872,7 @@ def fetch_gtsp_bulk(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     total = len(student_ids)
@@ -1947,6 +1969,7 @@ def reassign_zone_bulk(
     is_ready: bool | None = None,
     is_applied: bool | None = None,
     is_changed_zone: bool | None = None,
+    is_cert: bool | None = None,
     search: str | None = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(PermissionChecker(P.STUDENT_UPDATE.code)),
@@ -1997,6 +2020,7 @@ def reassign_zone_bulk(
             is_ready,
             is_applied,
             is_changed_zone,
+            is_cert,
         )
     ) or bool(search)
     if not has_filter:
@@ -2026,6 +2050,7 @@ def reassign_zone_bulk(
         is_ready=is_ready,
         is_applied=is_applied,
         is_changed_zone=is_changed_zone,
+        is_cert=is_cert,
         search=search,
     )
     total = len(student_ids)

@@ -9,6 +9,8 @@
 import { telegram } from "./telegram";
 import type {
   AbsenteesResponse,
+  CertAttendanceResponse,
+  CertLookupResponse,
   CheatResponse,
   FaceCheckResponse,
   FaceVerifyResponse,
@@ -158,6 +160,19 @@ export const api = {
     request<MarkAttendanceResponse>("POST", "/mark-attendance", {
       body: { verify_ticket: verifyTicket, selfie_b64: selfieB64 },
     }),
+
+  /** «JShShIR + rasm» — talabgorni smenada topish (yuz solishtirilmaydi). */
+  certLookup: (body: { session_id: number; session_smena_id: number; region_id: number; jshshir: string }) =>
+    request<CertLookupResponse>("POST", "/cert-lookup", { body }),
+
+  /** «JShShIR + rasm» — suratga olingan nomzodni yuz tekshiruvisiz davomatga qo'shish. */
+  certAttendance: (body: {
+    student_id: number;
+    session_smena_id: number;
+    region_id: number;
+    jshshir: string;
+    selfie_b64: string;
+  }) => request<CertAttendanceResponse>("POST", "/cert-attendance", { body }),
 
   findByJshshir: (sessionSmenaId: number, regionId: number, jshshir: string) =>
     request<FindByJshshirResponse>("POST", "/find-by-jshshir", {

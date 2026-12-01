@@ -117,6 +117,33 @@ def test_update_rejects_zero_zone_id(client):
     assert c.patch(BASE + "/10", json={"changed_zone": 0}).status_code == 422
 
 
+# ── `is_cert` (JShShIR bilan kirgan) filtri ham har bir iste'molchiga yetadi ──
+
+
+def test_is_cert_filter_reaches_every_consumer(client, monkeypatch):
+    c, calls = client
+    assert c.get(BASE, params={"is_cert": "true"}).status_code == 200
+    assert calls["list"]["is_cert"] is True
+    assert c.get(BASE + "/export", params={"is_cert": "false"}).status_code == 404
+    assert calls["export"]["is_cert"] is False
+    for path in ("/fetch-gtsp-bulk?test_id=1", "/reassign-zone-bulk?target_zone_id=5&test_id=1"):
+        calls.pop("ids", None)
+        r = c.post(BASE + path + "&is_cert=true")
+        assert r.status_code == 200, r.text
+        assert calls["ids"]["is_cert"] is True
+
+    def fake(db, **kw):
+        calls["gender"] = kw
+        raise HTTPException(status_code=418)
+
+    monkeypatch.setattr(gender_report, "collect_gender_report", fake)
+    r = c.get(BASE + "/gender-report", params={
+        "test_id": 1, "e_date_from": "2026-11-27", "e_date_to": "2026-11-27", "is_cert": "true",
+    })
+    assert r.status_code == 418
+    assert calls["gender"]["is_cert"] is True
+
+
 # ── crud.update_student: bayroq o'chsa oldingi/yangi bino tozalanadi ──
 
 
@@ -136,7 +163,7 @@ class UpdateDb:
 
 def _student(**kw):
     base = dict(id=10, is_changed_zone=True, last_zone=7, changed_zone=5, zone_id=5,
-                gr_n=999, e_date=date(2026, 11, 27))
+                gr_n=999, e_date=date(2026, 11, 27), is_entered=True, is_cert=False)
     base.update(kw)
     return SimpleNamespace(**base)
 
