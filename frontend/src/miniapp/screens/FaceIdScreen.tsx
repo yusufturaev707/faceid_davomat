@@ -20,6 +20,7 @@
 
 import { useRef, useState, type ReactElement } from "react";
 import { api, ApiError } from "../api";
+import { ApplicationNotice } from "../components/ApplicationNotice";
 import { Camera, ImageIcon, Pencil, QrCode } from "../components/icons";
 import { QrCamera } from "../components/QrCamera";
 import { SelfiePicker } from "../components/SelfiePicker";
@@ -712,7 +713,7 @@ function AttendanceNotice({ attendance, score }: { attendance: MarkAttendanceRes
     case "already_entered":
       return <Notice tone="accent" title="Talabgor allaqachon kirgan">{attendance.message}</Notice>;
     case "applied":
-      return <Notice tone="warning" title="Talabgor arizali">{attendance.message}</Notice>;
+      return <ApplicationNotice message={attendance.message} />;
     case "not_found":
       return <Notice tone="destructive" title="Talabgor topilmadi">{attendance.message}</Notice>;
     default:
@@ -784,7 +785,7 @@ function ResultStep({
       );
       break;
     case "applied":
-      notice = <Notice tone="warning" title="Talabgor arizali">{message}</Notice>;
+      notice = <ApplicationNotice message={message} />;
       break;
     case "no_photo":
       notice = <Notice tone="warning" title="Bazada rasm yo'q">{message}</Notice>;

@@ -38,6 +38,7 @@ import {
 import Md3Select from "../components/Md3Select";
 import PageLoader from "../components/PageLoader";
 import PermissionGate from "../components/PermissionGate";
+import ApplicationsSyncModal from "../components/ApplicationsSyncModal";
 import SeatAssignmentModal from "../components/SeatAssignmentModal";
 import { usePermission } from "../hooks/usePermission";
 import { PERM } from "../permissions";
@@ -48,6 +49,7 @@ export default function TestSessionDetailPage() {
   const navigate = useNavigate();
   const { hasPermission } = usePermission();
   const [showSeats, setShowSeats] = useState(false);
+  const [showApplications, setShowApplications] = useState(false);
 
   const [session, setSession] = useState<TestSessionResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -464,6 +466,17 @@ export default function TestSessionDetailPage() {
   const currentStateKey = sortedStates.find(
     (s) => s.id === session?.test_state_id
   )?.key ?? 0;
+  // «Arizalarni biriktirish» — faqat talabgorlar yuklab olingandan keyin va
+  // yuklash (API yoki Excel, target key ≤ 2) ketmayotganda. Yakuniy tekshiruv
+  // backendda (`blocked_reason`); bu yerda — tugmani oldindan o'chirish.
+  const loadTargetKey = sortedStates.find((s) => s.id === targetStateId)?.key ?? 0;
+  const studentLoadRunning = changingState && loadTargetKey > 0 && loadTargetKey <= 2;
+  const studentsLoaded = (session?.count_total_student ?? 0) > 0;
+  const applicationsHint = studentLoadRunning
+    ? "Talabgorlar yuklanmoqda — tugagach arizalarni biriktiring"
+    : !studentsLoaded
+      ? "Avval talabgorlarni yuklab oling"
+      : "To'lovni qaytarish arizalarini olib, ariza bergan talabgorlarni «Arizali» deb belgilash";
   const currentStepIndex = sortedStates.findIndex(
     (s) => s.id === session?.test_state_id
   );
@@ -965,75 +978,78 @@ export default function TestSessionDetailPage() {
 
   return (
     <div className="w-full">
-      {/* Header */}
-      <div className="flex items-center gap-4 mb-6">
+      {/* Header — MD3 top app bar: orqaga havolasi, sarlavha, amallar.
+          Amallar sarlavha yonida faqat joy yetsa (Full HD+); aks holda keyingi
+          qatorga o'tadi (sm+ da o'raladi, telefonda gorizontal suriladi). Hech
+          qachon ekrandan chiqib ketmaydi va sarlavhani siqib qo'ymaydi. */}
+      <div className="mb-6 space-y-2">
         <Link
           to="/test-sessions"
-          className="flex items-center gap-1 text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 transition-colors"
+          className="-ml-2 inline-flex h-8 items-center gap-1 rounded-full px-2 text-sm text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 dark:text-slate-400 dark:hover:bg-slate-700/60 dark:hover:text-slate-100"
         >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M15 19l-7-7 7-7"
-            />
+          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          <span className="text-sm">Orqaga</span>
+          Test sessiyalar
         </Link>
-        <div className="flex-1">
-          <h2 className="section-title">{session.name}</h2>
-          <p className="text-xs text-gray-400 dark:text-slate-500 font-mono mt-0.5">
-            #{session.number} &middot; {session.hash_key.slice(0, 12)}...
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <PermissionGate permission={PERM.TEST_SESSION_ASSIGN_SEATS}>
-            <button
-              onClick={() => setShowSeats(true)}
-              className="btn-secondary text-sm inline-flex items-center gap-1.5"
-              title="Proctoring'dagi ishchi kompyuterlarni nomzodlarga o'tirish o'rni sifatida biriktirish"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-              Kompyuterlarni biriktirish
-            </button>
-          </PermissionGate>
-          <PermissionGate permission={PERM.TEST_SESSION_UPDATE}>
-            <button
-              onClick={openPassportUpdate}
-              className="btn-secondary text-sm inline-flex items-center gap-1.5"
-              title="Talabalar passport seriyasi/raqamini nusxa, rasm yoki PSN orqali yangilash"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 9h4M7 13h2m4-1.5a2 2 0 11-4 0 2 2 0 014 0zM13 16.5c0-1.1 1.12-2 2.5-2s2.5.9 2.5 2" />
-              </svg>
-              Pasport yangilash
-            </button>
-          </PermissionGate>
-          <PermissionGate permission={PERM.TEST_SESSION_UPDATE}>
-            <button onClick={openEditModal} className="btn-secondary text-sm">
-              Tahrirlash
-            </button>
-          </PermissionGate>
-          <PermissionGate permission={PERM.TEST_SESSION_DELETE}>
-            <button
-              onClick={() => {
-                setDeleteError("");
-                setShowDeleteConfirm(true);
-              }}
-              className="px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 transition"
-            >
-              O'chirish
-            </button>
-          </PermissionGate>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
+          <div className="min-w-0 flex-[1_1_20rem]">
+            <h2 className="section-title break-words">{session.name}</h2>
+            <p className="mt-1 font-mono text-xs text-gray-400 dark:text-slate-500">
+              #{session.number} &middot; {session.hash_key.slice(0, 12)}...
+            </p>
+          </div>
+          <div className="flex w-full gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <PermissionGate permission={PERM.TEST_SESSION_ASSIGN_SEATS}>
+              <button
+                onClick={() => setShowSeats(true)}
+                className="btn-secondary shrink-0"
+                title="Proctoring'dagi ishchi kompyuterlarni nomzodlarga o'tirish o'rni sifatida biriktirish"
+              >
+                <HeaderIcon d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                Kompyuterlarni biriktirish
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERM.TEST_SESSION_SYNC_APPLICATIONS}>
+              <button
+                onClick={() => setShowApplications(true)}
+                disabled={!studentsLoaded || studentLoadRunning}
+                className="btn-secondary shrink-0"
+                title={applicationsHint}
+              >
+                <HeaderIcon d="M9 14l-2-2m0 0l2-2m-2 2h7a3 3 0 010 6h-1M5 3h14a1 1 0 011 1v17l-3-2-2 2-3-2-3 2-2-2-3 2V4a1 1 0 011-1z" />
+                Arizalarni biriktirish
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERM.TEST_SESSION_UPDATE}>
+              <button
+                onClick={openPassportUpdate}
+                className="btn-secondary shrink-0"
+                title="Talabalar passport seriyasi/raqamini nusxa, rasm yoki PSN orqali yangilash"
+              >
+                <HeaderIcon d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM7 9h4M7 13h2m4-1.5a2 2 0 11-4 0 2 2 0 014 0zM13 16.5c0-1.1 1.12-2 2.5-2s2.5.9 2.5 2" />
+                Pasport yangilash
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERM.TEST_SESSION_UPDATE}>
+              <button onClick={openEditModal} className="btn-secondary shrink-0">
+                <HeaderIcon d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                Tahrirlash
+              </button>
+            </PermissionGate>
+            <PermissionGate permission={PERM.TEST_SESSION_DELETE}>
+              <button
+                onClick={() => {
+                  setDeleteError("");
+                  setShowDeleteConfirm(true);
+                }}
+                className="btn-secondary shrink-0 !border-red-300 !text-red-600 hover:!bg-red-50 dark:!border-red-800 dark:!text-red-400 dark:hover:!bg-red-900/20"
+              >
+                <HeaderIcon d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                O'chirish
+              </button>
+            </PermissionGate>
+          </div>
         </div>
       </div>
 
@@ -1058,8 +1074,9 @@ export default function TestSessionDetailPage() {
           </div>
         </div>
 
-        {/* Step indicators */}
-        <div className="flex items-center w-full mb-6">
+        {/* Step indicators — tor ekranda (telefon) gorizontal suriladi, kesilmaydi */}
+        <div className="-mx-1 mb-6 overflow-x-auto px-1 pb-1">
+        <div className="flex w-full min-w-[34rem] items-center">
           {sortedStates.map((state, idx) => {
             const isDone = state.key < currentStateKey || (changingState && targetStateId && state.key < (sortedStates.find(s => s.id === targetStateId)?.key ?? 0));
             const isCurrent = state.id === session.test_state_id;
@@ -1132,6 +1149,7 @@ export default function TestSessionDetailPage() {
               </div>
             );
           })}
+        </div>
         </div>
 
         {/* Progress bar detail (visible during loading) */}
@@ -1732,6 +1750,10 @@ export default function TestSessionDetailPage() {
 
       {showSeats && (
         <SeatAssignmentModal sessionId={session.id} onClose={() => setShowSeats(false)} />
+      )}
+
+      {showApplications && (
+        <ApplicationsSyncModal sessionId={session.id} onClose={() => setShowApplications(false)} />
       )}
 
       {/* Add Smena Modal */}
@@ -2405,6 +2427,15 @@ export default function TestSessionDetailPage() {
 }
 
 /* ---- Reusable small components ---- */
+
+/** Sarlavha amallari ikonkasi (18px, chiziqli — MD3 outlined button). */
+function HeaderIcon({ d }: { d: string }) {
+  return (
+    <svg className="h-[1.125rem] w-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={d} />
+    </svg>
+  );
+}
 
 function InfoBlock({ label, value }: { label: string; value: string }) {
   return (

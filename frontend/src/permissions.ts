@@ -59,6 +59,8 @@ export const PERM = {
   TEST_SESSION_CANCEL_PROCESS: "test_session:cancel_process",
   // Proctoring kompyuterlarini nomzodlarga biriktirish (`sp_n`)
   TEST_SESSION_ASSIGN_SEATS: "test_session:assign_seats",
+  // To'lovni qaytarish arizalarini tashqi API'dan olish (`is_applied`)
+  TEST_SESSION_SYNC_APPLICATIONS: "test_session:sync_applications",
 
   // Studentlar
   STUDENT_READ: "student:read",

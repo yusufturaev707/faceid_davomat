@@ -26,6 +26,12 @@ export function StudentSlotSection({ slot, title }: { slot: StudentSlot; title?:
         />
       )}
       {slot.subject_name && <DetailRow label="Fan" value={slot.subject_name} />}
+      {slot.is_applied && (
+        <DetailRow
+          label="Ariza"
+          value={<span className="font-medium text-tg-warning">To'lovni qaytarish — davomatga kiritilmaydi</span>}
+        />
+      )}
     </Section>
   );
 }
@@ -58,6 +64,7 @@ export function StudentSlotPicker({
                 slot.smena_name,
                 slot.gr_n ? `${slot.gr_n}-guruh` : null,
                 slot.sp_n ? `${slot.sp_n}-joy` : null,
+                slot.is_applied ? "Arizali" : null,
               ]
                 .filter(Boolean)
                 .join(" • ")}

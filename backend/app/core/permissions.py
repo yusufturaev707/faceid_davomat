@@ -100,6 +100,13 @@ class P:
         "Kompyuterlarni nomzodlarga biriktirish (Proctoring)",
         "test_session",
     )
+    # To'lovni qaytarish arizalari (CEFR/MS/MS-PEDU `cancel-task-items`) →
+    # `students.is_applied` — arizali nomzod davomatga kiritilmaydi.
+    TEST_SESSION_SYNC_APPLICATIONS = _Perm(
+        "test_session:sync_applications",
+        "To'lovni qaytarish arizalarini yangilash (tashqi API)",
+        "test_session",
+    )
 
     # === Students ===
     STUDENT_READ = _Perm("student:read", "Studentlarni ko'rish", "student")

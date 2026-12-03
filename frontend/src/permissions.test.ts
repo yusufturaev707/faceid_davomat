@@ -27,4 +27,8 @@ describe("permissions catalog", () => {
     expect(PERM.STUDENT_CHANGE_ZONE).toBe("student:change_zone");
     expect(PERM.STATISTICS_CHANGED_ZONE).toBe("statistics:changed_zone");
   });
+
+  it("«Arizalarni yangilash» codename'i backend bilan bir xil", () => {
+    expect(PERM.TEST_SESSION_SYNC_APPLICATIONS).toBe("test_session:sync_applications");
+  });
 });

@@ -14,6 +14,7 @@
 
 import { useState, type ReactElement } from "react";
 import { api } from "../api";
+import { ApplicationNotice } from "../components/ApplicationNotice";
 import { Pencil } from "../components/icons";
 import { JshshirSearch } from "../components/JshshirSearch";
 import { SelfiePicker } from "../components/SelfiePicker";
@@ -227,7 +228,7 @@ function LookupRejected({ result, jshshir }: { result: CertLookupResponse; jshsh
         </Notice>
       );
     case "applied":
-      return <Notice tone="warning" title="Talabgor arizali">{result.message}</Notice>;
+      return <ApplicationNotice message={result.message} />;
     default:
       return <Notice tone="destructive" title="Xatolik">{result.message || result.status}</Notice>;
   }
@@ -244,7 +245,7 @@ function AttendanceResult({ result }: { result: CertAttendanceResponse }): React
     case "already_entered":
       return <Notice tone="accent" title="Talabgor allaqachon kirgan">{result.message}</Notice>;
     case "applied":
-      return <Notice tone="warning" title="Talabgor arizali">{result.message}</Notice>;
+      return <ApplicationNotice message={result.message} />;
     case "not_found":
       return <Notice tone="destructive" title="Talabgor topilmadi">{result.message}</Notice>;
     default:

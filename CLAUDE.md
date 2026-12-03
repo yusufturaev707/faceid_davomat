@@ -168,6 +168,22 @@ smena/region/ariza rules as `face-verify`, no ticket (nothing server-verified to
 Admin StudentsPage: «JShShIR bilan kirgan» filter, table dot and detail badge — the filter is in every
 `buildFilterParams` consumer like `is_changed_zone`. Partial index `ix_students_cert`.
 
+**«Arizalar» — to'lovni qaytarish arizalari** (`services/applications_sync.py`, task `tasks.sync_applications` on
+`storage`, permission `test_session:sync_applications` backfilled from `test_session:update`; test-session page →
+`components/ApplicationsSyncModal.tsx`, button «Arizalarni biriktirish»): for CEFR/MS/MS-PEDU sessions only, the source URL is the loader's own
+`API_*` URL with the `/index` path segment swapped for `/cancel-task-items` (same envelope + paging as MS;
+`{"status":0,"message":"Ma'lumot topilmadi"}` = no applications that day, not an error). Per exam day of the session,
+`task_id` = `Student.s_code` *within that session+day* → `is_applied=True` and `desc_apply` = `Ariza turi: <applicant_type>
+· Holati: <status>` (≤255, `format_apply_desc`). That string is the contract: desktop shows it raw, the admin
+(`components/ApplyDescView.tsx`) and Mini App (`miniapp/components/ApplicationNotice.tsx`) split it with
+`src/utils/applyDesc.ts` — change both sides together. Rules: already-entered rows are never flagged (they'd drop out
+of attendance stats) and are listed in the report; flags are only raised, never cleared; a day is written only after
+all its pages were read (a failed day is untouched, the others still commit). **Deliberately decoupled from student
+loading**: the loaders never call it (guarded by `test_student_loading_does_not_touch_applications`); it runs only from
+the button, which is enabled once the session has students and no load is running (`blocked_reason`, also the POST 409).
+A reload rewrites the rows, so applications must be attached again. Progress + last result live in Redis 7 days
+(`applications_sync:{id}`), one run per session (`applications_sync_lock:{id}`).
+
 **Server monitoring** (`endpoints/server_monitor.py` + `services/server_monitor.py`, frontend
 `/server-monitor`): CPU/RAM/disk/network via `psutil`, `systemctl show` for `MONITOR_SYSTEMD_UNITS`,
 `pg_stat_*`, Redis `INFO` + Celery queue lengths, Celery `inspect`, log tails from `MONITOR_LOG_DIRS`

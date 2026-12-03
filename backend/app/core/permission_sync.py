@@ -54,6 +54,7 @@ _DERIVED_PERMISSIONS: dict[str, str] = {
     "test_session:embedding": "test_session:update",
     "test_session:cancel_process": "test_session:update",
     "test_session:assign_seats": "test_session:update",
+    "test_session:sync_applications": "test_session:update",
     "statistics:export": "statistics:read",
     "statistics:absentees": "statistics:read",
     # «Kelmaganlar» tugmasini ko'radiganlar yonidagi «Hududi o'zgarganlar»ni ham.

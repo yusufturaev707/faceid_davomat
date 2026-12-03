@@ -34,6 +34,7 @@ import Pagination from "../components/Pagination";
 import PermissionGate from "../components/PermissionGate";
 import Md3Select from "../components/Md3Select";
 import GenderReportModal from "../components/GenderReportModal";
+import ApplyDescView from "../components/ApplyDescView";
 import { PERM } from "../permissions";
 import { useAuth } from "../contexts/AuthContext";
 import { extractErrorMessage } from "../utils/errorMessage";
@@ -1253,7 +1254,7 @@ export default function StudentsPage() {
                   <tr className="bg-gray-50/80 dark:bg-slate-800/80 border-b border-gray-200 dark:border-slate-700">
                     <TH>ID</TH>
                     <TH>Test</TH>
-                    <TH>Sessiya</TH>
+                    <TH compact>Sessiya</TH>
                     <TH>Viloyat</TH>
                     <TH>Familiya</TH>
                     <TH>Ism</TH>
@@ -1261,11 +1262,14 @@ export default function StudentsPage() {
                     <TH>JShShIR</TH>
                     <TH>Sana</TH>
                     <TH>Smena</TH>
-                    <TH>Guruh</TH>
-                    <TH align="center">Hudud o'zg.</TH>
-                    <TH align="center">JShShIR bilan</TH>
-                    <TH align="center">Chetlatish</TH>
-                    <TH align="center">Keldi</TH>
+                    <TH compact>Guruh</TH>
+                    {/* Belgi ustunlari ixcham: qisqa sarlavha, to'liq nomi tooltip'da —
+                        jadval Full HD'da gorizontal skrollsiz sig'adi. */}
+                    <TH align="center" compact title="To'lovni qaytarish arizasi — davomatga kiritilmaydi">Ariza</TH>
+                    <TH align="center" compact title="Hududi o'zgargan (desktop 1x1)">Hudud</TH>
+                    <TH align="center" compact title="JShShIR bilan kirgan (yuz tekshiruvisiz)">JShShIR</TH>
+                    <TH align="center" compact title="Chetlatilgan">Chetl.</TH>
+                    <TH align="center" compact title="Binoga kirgan">Keldi</TH>
                   </tr>
                 </thead>
                 <tbody>
@@ -1283,7 +1287,9 @@ export default function StudentsPage() {
                         {s.id}
                       </TD>
                       <TD className="text-gray-600 dark:text-slate-400">
-                        {s.test_name || "—"}
+                        <span className="block max-w-[9rem] truncate 4xl:max-w-[14rem]" title={s.test_name || undefined}>
+                          {s.test_name || "—"}
+                        </span>
                       </TD>
                       <TD className="font-mono text-gray-500 dark:text-slate-400">
                         {s.test_session_id ?? "—"}
@@ -1311,6 +1317,18 @@ export default function StudentsPage() {
                       </TD>
                       <TD className="font-mono text-gray-600 dark:text-slate-400">
                         {s.gr_n || "—"}
+                      </TD>
+                      <TD align="center">
+                        <StatusDot
+                          active={s.is_applied}
+                          color="amber"
+                          title="Ariza"
+                          hint={
+                            s.is_applied
+                              ? `To'lovni qaytarish arizasi — davomatga kiritilmaydi${s.desc_apply ? `\n${s.desc_apply}` : ""}`
+                              : undefined
+                          }
+                        />
                       </TD>
                       <TD align="center">
                         <StatusDot
@@ -1532,14 +1550,17 @@ export default function StudentsPage() {
                       </p>
                     </div>
                   )}
-                  {selected.is_applied && selected.desc_apply && (
-                    <div className="mt-3 px-3 py-2 bg-amber-50 dark:bg-amber-900/15 border border-amber-200 dark:border-amber-800/40 rounded-lg">
-                      <p className="text-[0.625rem] uppercase tracking-wider text-amber-600 dark:text-amber-500 font-semibold mb-1">
-                        Ariza izohi
-                      </p>
-                      <p className="text-xs text-amber-800 dark:text-amber-300 whitespace-pre-wrap break-words">
-                        {selected.desc_apply}
-                      </p>
+                  {selected.is_applied && (
+                    <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 dark:border-amber-800/40 dark:bg-amber-900/15">
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <p className="text-[0.625rem] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          To'lovni qaytarish arizasi
+                        </p>
+                        <span className="shrink-0 rounded-md bg-amber-200/70 px-1.5 py-0.5 text-[0.625rem] font-semibold text-amber-900 dark:bg-amber-800/50 dark:text-amber-200">
+                          Davomatga kiritilmaydi
+                        </span>
+                      </div>
+                      <ApplyDescView desc={selected.desc_apply} />
                     </div>
                   )}
                 </div>
@@ -2491,13 +2512,19 @@ function FilterSelect({
 function TH({
   children,
   align = "left",
+  compact = false,
+  title,
 }: {
   children: React.ReactNode;
   align?: "left" | "center";
+  /** Tor ustun (holat nuqtalari) — kichik ichki chekinish */
+  compact?: boolean;
+  title?: string;
 }) {
   return (
     <th
-      className={`px-3 3xl:px-4 py-3 font-semibold text-[0.6875rem] uppercase tracking-wider text-gray-500 dark:text-slate-400 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"}`}
+      title={title}
+      className={`${compact ? "px-1.5 tracking-normal 3xl:px-2" : "px-3 tracking-wider 3xl:px-4"} py-3 font-semibold text-[0.6875rem] uppercase text-gray-500 dark:text-slate-400 whitespace-nowrap ${align === "center" ? "text-center" : "text-left"} ${title ? "cursor-help" : ""}`}
     >
       {children}
     </th>
@@ -2544,6 +2571,7 @@ function StatusDot({
     green: "bg-emerald-500",
     indigo: "bg-indigo-500",
     teal: "bg-teal-500",
+    amber: "bg-amber-500",
   };
   return (
     <span

@@ -364,6 +364,82 @@ export async function reloadStudentLoadApi(sessionId: number): Promise<{ detail:
   return res.data;
 }
 
+// ─── To'lovni qaytarish arizalari (CEFR/MS/MS-PEDU `cancel-task-items`) ─
+
+export interface ApplicationsSource {
+  test_key: string;
+  test_name: string | null;
+  /** Test turida arizalar API'si bormi (CEFR/MS/MS-PEDU) */
+  supported: boolean;
+  /** URL .env da sozlangan */
+  configured: boolean;
+  env_name: string | null;
+  /** supported/configured bo'lmasa — sababi */
+  message: string;
+}
+
+export interface ApplicationsSyncCounts {
+  api_total: number;
+  received: number;
+  applications: number;
+  applied_new: number;
+  updated: number;
+  unchanged: number;
+  entered: number;
+  not_found: number;
+}
+
+export interface ApplicationsSyncDay extends ApplicationsSyncCounts {
+  day: string;
+  status: "pending" | "processing" | "completed" | "error";
+  message: string;
+  pages_done: number;
+  pages_total: number;
+}
+
+export interface ApplicationsSyncState {
+  source: ApplicationsSource;
+  /** Sessiyada talabgorlar bor — biriktirish faqat yuklab olingandan keyin */
+  students_loaded: boolean;
+  /** Talabgorlar hozir yuklanmoqda */
+  students_loading: boolean;
+  /** «Arizalarni biriktirish» tugmasi faolmi */
+  can_run: boolean;
+  /** Faol bo'lmasa — sababi */
+  blocked_reason: string;
+  status: "idle" | "queued" | "processing" | "completed" | "error";
+  message: string;
+  triggered_by: string | null;
+  queued_at: string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  current_day: string | null;
+  days: ApplicationsSyncDay[];
+  totals: ApplicationsSyncCounts;
+  /** Yakunda: sessiyadagi jami arizali nomzodlar */
+  applied_total: number | null;
+  entered_items: {
+    student_id: number;
+    fio: string;
+    imei: string | null;
+    task_id: number;
+    day: string;
+    desc: string;
+  }[];
+  not_found_items: { task_id: number; day: string; desc: string }[];
+}
+
+export async function getApplicationsSyncApi(sessionId: number): Promise<ApplicationsSyncState> {
+  const res = await apiClient.get(`/test-sessions/${sessionId}/applications-sync`);
+  return res.data;
+}
+
+/** Celery'da ishga tushiradi — natija `getApplicationsSyncApi` polling orqali. */
+export async function startApplicationsSyncApi(sessionId: number): Promise<ApplicationsSyncState> {
+  const res = await apiClient.post(`/test-sessions/${sessionId}/applications-sync`);
+  return res.data;
+}
+
 // ─── Kompyuter biriktirish (Proctoring) ───────────────────────────────
 
 export interface ProctoringSchedule {

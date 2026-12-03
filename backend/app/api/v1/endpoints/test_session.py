@@ -95,7 +95,17 @@ from app.services.student_loader import (
     mark_progress_queued,
     request_student_load_cancel,
 )
+from app.schemas.applications_sync import ApplicationsSyncState
+from app.services.applications_sync import (
+    blocked_reason as applications_blocked_reason,
+    get_sync_progress as get_applications_progress,
+    is_sync_running as is_applications_sync_running,
+    mark_sync_queued as mark_applications_queued,
+    resolve_source as resolve_applications_source,
+    session_has_students,
+)
 from app.services.xlsx_safety import XlsxRejected, check_xlsx_archive
+from app.tasks.applications_sync_task import sync_applications_task
 from app.tasks.excel_loader_task import excel_load_and_enrich_task
 from app.tasks.student_loader_task import load_students_task
 from app.tasks.verify_task import process_embeddings, process_retry_embeddings
@@ -1176,6 +1186,87 @@ def reload_student_load(
     load_students_task.delay(session_id, prev, False)  # force=False → resumable
     logger.info("Session #%d: resumable qayta yuklash boshlandi", session_id)
     return {"detail": "Qayta yuklash boshlandi"}
+
+
+# ─── To'lovni qaytarish arizalari (`services/applications_sync.py`) ──
+
+
+def _applications_state(db: Session, session: TestSession) -> ApplicationsSyncState:
+    """Manba + tayyorlik + jarayon. Tugma faqat talabgorlar yuklangandan keyin
+    (va yuklash ketmayotganda) faol — `blocked_reason` bo'sh bo'lsa."""
+    source = resolve_applications_source(session)
+    load = get_student_load_progress(session.id) or {}
+    students_loading = load.get("status") in ("queued", "processing")
+    students_loaded = session_has_students(db, session.id)
+    reason = applications_blocked_reason(
+        source, students_loaded=students_loaded, students_loading=students_loading
+    )
+    progress = get_applications_progress(session.id) or {}
+    # Eskirgan "queued" (worker olmagan) — qayta yuborishga ruxsat.
+    running = is_applications_sync_running(session.id)
+    return ApplicationsSyncState(
+        source=source.public(),
+        students_loaded=students_loaded,
+        students_loading=students_loading,
+        can_run=not reason and not running,
+        blocked_reason=reason,
+        **progress,
+    )
+
+
+@router.get(
+    "/{session_id}/applications-sync",
+    response_model=ApplicationsSyncState,
+    summary="To'lovni qaytarish arizalari — manba, jarayon va oxirgi natija",
+)
+def applications_sync_state(
+    session_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(PermissionChecker(P.TEST_SESSION_READ.code)),
+):
+    """Frontend jarayon davomida shu endpointni polling qiladi.
+
+    `status`: idle — hali ishlatilmagan (yoki natija 7 kundan eskirgan),
+    queued/processing — ishlayapti, completed/error — oxirgi natija.
+    """
+    return _applications_state(db, _require_session(db, session_id))
+
+
+@router.post(
+    "/{session_id}/applications-sync",
+    response_model=ApplicationsSyncState,
+    status_code=status.HTTP_202_ACCEPTED,
+    summary="To'lovni qaytarish arizalarini talabgorlarga biriktirish",
+)
+def start_applications_sync(
+    session_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(
+        PermissionChecker(P.TEST_SESSION_SYNC_APPLICATIONS.code)
+    ),
+):
+    """CEFR/MS/MS-PEDU `cancel-task-items` ro'yxatini sessiyaning har kuni
+    (`e_date`) bo'yicha o'qib, `task_id` = `s_code` bo'lgan nomzodlarni
+    `is_applied=True` qiladi, `desc_apply` ga ariza turi va holatini yozadi.
+    Faqat talabgorlar yuklangandan keyin; yuklash jarayoniga aloqasi yo'q.
+
+    Celery'da (`storage` navbati) ishlaydi — javob darhol, natija GET orqali.
+    """
+    session = _require_session(db, session_id)
+    state = _applications_state(db, session)
+    if state.blocked_reason:
+        raise HTTPException(status_code=409, detail=state.blocked_reason)
+    if is_applications_sync_running(session_id):
+        raise HTTPException(status_code=409, detail="Arizalar allaqachon biriktirilmoqda")
+
+    source = resolve_applications_source(session)
+    who = current_user.full_name or current_user.username
+    mark_applications_queued(session_id, triggered_by=who, source=source)
+    sync_applications_task.delay(session_id, who)
+    logger.info(
+        "Session #%d: arizalarni biriktirish boshlandi (user #%s)", session_id, current_user.id
+    )
+    return _applications_state(db, session)
 
 
 @router.get(
