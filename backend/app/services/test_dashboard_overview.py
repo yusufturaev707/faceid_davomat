@@ -6,7 +6,8 @@ ko'radi.
 
 Ta'riflar — `session_dashboard_stats` bilan bir xil bo'lishi uchun:
   Chetlatilgan = `Student.is_cheating`
-  Talabgor     = ariza bergani (`is_applied`) hisobga olinmaydi
+  Talabgor     = sessiyadagi barcha talabgorlar, arizalilar (`is_applied`)
+                 ham — ular kirmagani uchun kelmaganlar qatorida turadi
 """
 
 from __future__ import annotations
@@ -27,8 +28,12 @@ logger = logging.getLogger(__name__)
 
 
 def _student_scope(region_id: int | None):
-    """Talabgorlar uchun umumiy WHERE shartlari."""
-    conditions = [Student.is_applied.is_(False)]
+    """Talabgorlar uchun umumiy WHERE shartlari (faqat viloyat qamrovi).
+
+    Arizali (`is_applied`) talabgorlar chiqarib tashlanmaydi — `/statistics`
+    va «Kelmaganlar» Excel'i bilan bir xil sanalsin.
+    """
+    conditions = []
     if region_id is not None:
         conditions.append(Zone.region_id == int(region_id))
     return conditions
@@ -88,7 +93,6 @@ def get_overview(db: Session, region_id: int | None) -> dict:
         TestSession, TestSession.id == TestSessionSmena.test_session_id
     ).where(
         TestSession.is_active.is_(True),
-        Student.is_applied.is_(False),
     )
     if region_id is not None:
         active_sessions_stmt = active_sessions_stmt.join(
@@ -137,7 +141,6 @@ def get_daily_entered(db: Session, region_id: int | None, month: date) -> dict:
             StudentLog.first_enter_time.is_not(None),
             day_col >= first,
             day_col <= last,
-            Student.is_applied.is_(False),
         )
         .group_by(day_col)
         .order_by(day_col)
@@ -171,10 +174,7 @@ def earliest_entered_month(db: Session, region_id: int | None) -> str | None:
     """
     stmt = select(func.min(cast(StudentLog.first_enter_time, Date))).join(
         Student, Student.id == StudentLog.student_id
-    ).where(
-        StudentLog.first_enter_time.is_not(None),
-        Student.is_applied.is_(False),
-    )
+    ).where(StudentLog.first_enter_time.is_not(None))
     if region_id is not None:
         stmt = stmt.join(Zone, Zone.id == Student.zone_id).where(
             Zone.region_id == int(region_id)

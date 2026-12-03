@@ -2,7 +2,7 @@
 
 Tanlangan kontekstda — bitta smena, bitta kun (barcha smenalar) yoki butun
 sessiya (barcha kun va smenalar) — foydalanuvchining biriktirilgan regionlar
-kesimida `is_entered=False` va `is_applied=False` bo'lgan talabgorlarni
+kesimida `is_entered=False` bo'lgan talabgorlarni (arizalilar ham)
 topadi va openpyxl orqali chiroyli formatlangan .xlsx hosil qiladi.
 
 Tartib: kun → smena → viloyat → bino → guruh → joy.

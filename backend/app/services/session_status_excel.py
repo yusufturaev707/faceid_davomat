@@ -3,14 +3,15 @@
 Tanlangan kontekstda (smena / kun / umumiy) talabgorlarni status bo'yicha
 guruhlab .xlsx hosil qiladi. Guruhlar tartibi (Status ustuni qiymatlari):
 
-  1) "Kelmadi"                     — is_entered=False, is_cheating=False, is_applied=False
+  1) "Kelmadi"                     — is_entered=False, is_cheating=False (arizalilar ham)
   2) "Kirishda chetlatildi"        — is_cheating=True, reason_type.key=1
   3) "Test jarayonida chetlatildi" — is_cheating=True, reason_type.key=2
   4) "Chetlatildi"                 — is_cheating=True, boshqa/aniqlanmagan reason_type
 
 Har guruh ichida qatorlar: sana → region → zone → smena → guruh tartibida.
-Chetlatilganlar uchun "Sabab" ustunida chetlatish sababi (Reason.name)
-ko'rsatiladi.
+"Sabab" ustuni: chetlatilganga — chetlatish sababi (Reason.name), arizali
+kelmaganga (`is_applied`) — «To'lovni qaytarish arizasi» va ariza turi/holati
+(`desc_apply`, admin va desktop ko'rsatadigan o'sha matn).
 
 `davomat_bot_absentees.build_absentees_excel` (Telegram bot) dan farqli — bu
 hisobot admin statistika sahifasi uchun, chetlatilganlarni ham qamrab oladi.
@@ -19,13 +20,14 @@ Smena hal qilish mantig'i shu moduldan qayta ishlatiladi.
 
 from __future__ import annotations
 
+import math
 from datetime import date
 from io import BytesIO
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
-from sqlalchemy import and_, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.models.cheating_log import CheatingLog
@@ -62,11 +64,47 @@ _STATUS_ENTRY = (1, "Kirishda chetlatildi", "C62828")
 _STATUS_TEST = (2, "Test jarayonida chetlatildi", "B71C1C")
 _STATUS_OTHER = (3, "Chetlatildi", "C62828")
 
+APPLIED_REASON = "To'lovni qaytarish arizasi"
+_ROW_HEIGHT = 20  # bir qatorli katak
+_LINE_HEIGHT = 15  # o'ralgan (wrap) matnning har qatori
+REASON_COL_WIDTH = 42
+
 
 def _safe(value: object) -> str:
     if value is None:
         return ""
     return str(value)
+
+
+def _reason_text(
+    *, is_cheating: bool, reason_name: str | None, is_applied: bool, desc_apply: str | None
+) -> str:
+    """«Sabab» ustuni matni.
+
+    Chetlatilganga — chetlatish sababi (arizasi bo'lsa ham, chetlatish ustun).
+    Arizali kelmaganga — «To'lovni qaytarish arizasi», ikkinchi qatorda ariza
+    turi va holati (`desc_apply`). Oddiy kelmaganga — bo'sh.
+    """
+    if is_cheating:
+        return reason_name or ""
+    if not is_applied:
+        return ""
+    desc = " ".join((desc_apply or "").split())
+    if not desc:
+        return APPLIED_REASON
+    if desc.casefold().startswith(APPLIED_REASON.casefold()):
+        return desc  # admin qo'lda to'liq yozgan — takrorlamaymiz
+    return f"{APPLIED_REASON}\n{desc}"
+
+
+def _row_height(text: str, col_width: int) -> float:
+    """Matn o'ralganda ko'rinishi uchun qator balandligi (openpyxl o'zi
+    hisoblamaydi; qat'iy 20 da ikkinchi qator qirqilardi)."""
+    per_line = max(1, col_width - 4)
+    lines = sum(
+        max(1, math.ceil(len(part) / per_line)) for part in (text or "").split("\n")
+    )
+    return _ROW_HEIGHT if lines <= 1 else _LINE_HEIGHT * lines + 5
 
 
 def _status_for(is_cheating: bool, reason_type_key: int | None) -> tuple[int, str, str]:
@@ -87,7 +125,8 @@ def _fetch_rows(
 
     Qamrab olinadi:
       - chetlatilganlar (is_cheating=True), yoki
-      - umuman kelmaganlar (is_entered=False AND is_applied=False).
+      - umuman kelmaganlar (is_entered=False), arizalilar (`is_applied`) ham —
+        «Kelmadi» soni `/statistics` dagi «Kelmadi» bilan bir xil chiqadi.
 
     Saralash (Python tarafida): status guruhi → sana → region → zone → smena →
     guruh → joy.
@@ -102,6 +141,8 @@ def _fetch_rows(
             Student.gr_n,
             Student.sp_n,
             Student.is_cheating,
+            Student.is_applied,
+            Student.desc_apply,
             TestSessionSmena.day.label("test_day"),
             TestSessionSmena.number.label("smena_number"),
             Smena.name.label("smena_name"),
@@ -125,10 +166,7 @@ def _fetch_rows(
             Region.id.in_(allowed_region_ids),
             or_(
                 Student.is_cheating.is_(True),
-                and_(
-                    Student.is_entered.is_(False),
-                    Student.is_applied.is_(False),
-                ),
+                Student.is_entered.is_(False),
             ),
         )
     ).all()
@@ -147,7 +185,12 @@ def _fetch_rows(
                 "group": group,
                 "status_text": status_text,
                 "status_color": status_color,
-                "reason": (r.reason_name or "") if is_cheating else "",
+                "reason": _reason_text(
+                    is_cheating=is_cheating,
+                    reason_name=r.reason_name,
+                    is_applied=bool(r.is_applied),
+                    desc_apply=r.desc_apply,
+                ),
                 "fio": fio,
                 "imei": r.imei or "",
                 "gr_n": int(r.gr_n or 0),
@@ -237,7 +280,7 @@ def build_session_status_excel(
         ("IMEI (JShShIR)", 18),
         ("Gr", 8),
         ("Status", 26),
-        ("Sabab", 42),
+        ("Sabab", REASON_COL_WIDTH),
     ]
     n_cols = len(columns)
     last_col = get_column_letter(n_cols)
@@ -387,7 +430,7 @@ def build_session_status_excel(
                 )
             if i % 2 == 0:
                 cell.fill = _ZEBRA_FILL
-        ws.row_dimensions[row_idx].height = 20
+        ws.row_dimensions[row_idx].height = _row_height(r["reason"], REASON_COL_WIDTH)
 
     if not rows:
         empty_row = data_start

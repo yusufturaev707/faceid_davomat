@@ -176,13 +176,16 @@ Admin StudentsPage: «JShShIR bilan kirgan» filter, table dot and detail badge 
 `task_id` = `Student.s_code` *within that session+day* → `is_applied=True` and `desc_apply` = `Ariza turi: <applicant_type>
 · Holati: <status>` (≤255, `format_apply_desc`). That string is the contract: desktop shows it raw, the admin
 (`components/ApplyDescView.tsx`) and Mini App (`miniapp/components/ApplicationNotice.tsx`) split it with
-`src/utils/applyDesc.ts` — change both sides together. Rules: already-entered rows are never flagged (they'd drop out
-of attendance stats) and are listed in the report; flags are only raised, never cleared; a day is written only after
+`src/utils/applyDesc.ts` — change both sides together. Rules: already-entered rows are never flagged (the desktop download
+skips applied rows, so an attended candidate would vanish from the client) and are listed in the report; flags are only raised, never cleared; a day is written only after
 all its pages were read (a failed day is untouched, the others still commit). **Deliberately decoupled from student
 loading**: the loaders never call it (guarded by `test_student_loading_does_not_touch_applications`); it runs only from
 the button, which is enabled once the session has students and no load is running (`blocked_reason`, also the POST 409).
 A reload rewrites the rows, so applications must be attached again. Progress + last result live in Redis 7 days
 (`applications_sync:{id}`), one run per session (`applications_sync_lock:{id}`).
+Applied rows are blocked from attendance but **counted as «Kelmadi» in every stat** — `/statistics`, its Excel,
+full groups, `/test-dashboard`, both absentee Excels and the Mini App stats; none of them filters `is_applied`
+(guarded by `tests/unit/test_applied_counted_as_absent.py`).
 
 **Server monitoring** (`endpoints/server_monitor.py` + `services/server_monitor.py`, frontend
 `/server-monitor`): CPU/RAM/disk/network via `psutil`, `systemctl show` for `MONITOR_SYSTEMD_UNITS`,

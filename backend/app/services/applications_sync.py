@@ -15,8 +15,9 @@ Qoidalar:
   o'qishga qulay bitta satrda (`format_apply_desc`). Desktop, admin va Mini
   App shu matnni ko'rsatadi; frontend uni `parseApplyDesc` bilan bo'laklaydi.
 - Allaqachon KIRGAN (`is_entered=True`) nomzodga tegilmaydi — u imtihonda
-  qatnashgan, arizali deb belgilansa davomat statistikasidan yo'qolardi
-  (dashboard `is_applied=False` bo'yicha sanaydi). Ular hisobotda alohida.
+  qatnashgan; arizali deb belgilansa desktop keyingi yuklab olishda uni
+  ko'rmay qoladi (`get_students_by_session_and_zone` arizalilarni bermaydi).
+  Ular hisobotda alohida.
 - Faqat qo'yiladi, olib tashlanmaydi: ro'yxatda endi yo'q nomzodning
   bayrog'i qoladi (admin qo'lda belgilaganlari ham). Kun API xatosi bilan
   tugasa, o'sha kunga umuman tegilmaydi — avval hamma sahifa o'qiladi.
