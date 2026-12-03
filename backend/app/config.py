@@ -158,6 +158,10 @@ class Settings(BaseSettings):
     # Tashqi API
     API_CEFR: str = ""
     API_MS: str = ""
+    # MS-PEDU (Test.key='ms-peducation') — API_MS bilan bir xil kontrakt
+    # (javob, sahifalash, maydonlar), faqat URL'da national-face o'rniga
+    # peducation-face. {0}=sana, {1}=sahifa.
+    API_MS_PEDU: str = ""
     API_IIV: str = ""
     API_IIV_TOKEN: str = ""
     API_GTSP: str = ""

@@ -1,4 +1,4 @@
-"""Tashqi API'dan (CEFR/MS/IIV) studentlarni stream pattern bilan yuklash.
+"""Tashqi API'dan (CEFR/MS/MS-PEDU/IIV/OTM-DTM) studentlarni stream pattern bilan yuklash.
 
 Asosiy printsiplar:
 - Sahifalar yuklanishi BILAN birga DB'ga yoziladi (xotirada to'planmaydi).
@@ -30,14 +30,18 @@ from app.models.zone import Zone
 
 logger = logging.getLogger(__name__)
 
-_API_URLS: dict[str, str] = {
-    "cefr": settings.API_CEFR,
-    "ms": settings.API_MS,
-    "iiv": settings.API_IIV,
-    "otm-dtm": settings.API_OTM_STUDENTS,
+# Test.key → URL qaysi Settings maydonidan olinadi. "ms-peducation" — MS bilan
+# bir xil API (javob, sahifalash, maydonlar), faqat URL'da national-face o'rniga
+# peducation-face; shuning uchun parser va fetch sozlamalari MS'niki.
+_API_SETTINGS: dict[str, str] = {
+    "cefr": "API_CEFR",
+    "ms": "API_MS",
+    "ms-peducation": "API_MS_PEDU",
+    "iiv": "API_IIV",
+    "otm-dtm": "API_OTM_STUDENTS",
 }
 
-_SUPPORTED_KEYS = {"cefr", "ms", "iiv", "otm-dtm"}
+_SUPPORTED_KEYS = set(_API_SETTINGS)
 
 # Bitta DB commit ichidagi qator soni. 500-1000 oraliq optimal — kattaroq qiymat
 # tranzaksiyani uzaytiradi va lock'larni ushlab turadi.
@@ -737,6 +741,7 @@ def _parse_otm_dtm(
 _PARSERS = {
     "cefr": _parse_cefr,
     "ms": _parse_ms,
+    "ms-peducation": _parse_ms,
     "iiv": _parse_iiv,
     "otm-dtm": _parse_otm_dtm,
 }
@@ -851,9 +856,10 @@ def _build_load_context(db: Session, session: TestSession) -> _LoadContext:
             f"Faqat {', '.join(sorted(_SUPPORTED_KEYS))} qo'llab-quvvatlanadi"
         )
 
-    url_template = _API_URLS.get(test_key, "")
+    env_name = _API_SETTINGS[test_key]
+    url_template = getattr(settings, env_name, "")
     if not url_template:
-        raise StudentLoadError(f"API_{test_key.upper()} .env da sozlanmagan")
+        raise StudentLoadError(f"{env_name} .env da sozlanmagan")
 
     # OTM-DTM API paginatsiyasi BARQAROR emas — `sort` parametrisiz har so'rovda
     # studentlarni tasodifiy tartibda qaytaradi. `sort=id` barqaror tartib beradi.

@@ -222,8 +222,9 @@ and the UI hides the feature while the API still allows it (`isAdmin` is for UI 
 - Sidebar is data-driven (`sections` in `Sidebar.tsx`, each item's permission check in `show`); on lg+ it
   collapses to an icon rail with portal tooltips. Font: self-hosted `@fontsource-variable/inter` (no CDN).
 
-**External systems**: student rosters stream in from CEFR/MS/IIV/OTM-DTM APIs (`services/student_loader.py`,
-paginated, `bulk_insert_mappings`; the source's own id — CEFR/MS `task_id`, IIV `request_id`, OTM `id` — goes to
+**External systems**: student rosters stream in from CEFR/MS/MS-PEDU/IIV/OTM-DTM APIs (`services/student_loader.py`,
+`Test.key` → Settings field in `_API_SETTINGS`; MS-PEDU = `Test.key='ms-peducation'`, `API_MS_PEDU` — the MS API on a
+`peducation-face` URL, so it reuses `_parse_ms` and the MS paging; paginated, `bulk_insert_mappings`; the source's own id — CEFR/MS `task_id`, IIV `request_id`, OTM `id` — goes to
 `students.s_code`; a row is a duplicate only if the (`s_code`, `imei`) pair repeats on the *same exam day* of the
 session — the same pair on another day is written again, and rows with `s_code == 0` or no `imei` are not checked), zones sync from the OTM buildings API (`services/zone_sync.py` —
 `Zone.building_id` is the *external* building id, not `Zone.id`), passport photos come from GTSP
